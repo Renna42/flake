@@ -6,13 +6,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "justonecacophony";
-  version = "1.3.3";
+  version = "1.3.4";
 
   src = fetchFromGitHub {
     owner = "TheM14";
     repo = "JustOneCacophony";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-o/DfEL8VYCw5YDUjpsOjYc6GpgJVKcyw1AomBhIvExU=";
+    hash = "sha256-nW7E9UftEvcE3ihfFYgaCgUn8yaRTzrufS8HYHTyfp8=";
   };
 
   nativeBuildInputs = [
