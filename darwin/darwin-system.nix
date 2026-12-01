@@ -151,6 +151,16 @@
 
   environment.variables.SOPS_AGE_KEY_FILE = "$HOME/.config/sops/age/keys.txt";
 
+  environment.etc."nsmb.conf".text = ''
+    [default]
+    signing_required=no
+    streams=yes
+    soft=yes
+    protocol_vers_map=6
+    mc_on=yes
+    mc_prefer_wired=yes
+  '';
+
   nixpkgs.hostPlatform = lib.mkDefault "aarch64-darwin";
   system.stateVersion = 6;
 }
