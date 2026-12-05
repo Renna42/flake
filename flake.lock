@@ -144,11 +144,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795578659,
-        "narHash": "sha256-Ji1sutIy165GN+dM9azXsKG77LxphnI/Z6N7yGeeNv8=",
+        "lastModified": 1796176773,
+        "narHash": "sha256-040EakYqyuhdLhYDDorgqNmAhIuvRboq3F1txJ/ePCw=",
         "owner": "brsvh",
         "repo": "chinese-fonts-overlay",
-        "rev": "a25751897c0dcc7fe9c469eaf09fd9f14518938e",
+        "rev": "3376c0b480647c91484e568bcff7876b93ea0eb5",
         "type": "github"
       },
       "original": {
