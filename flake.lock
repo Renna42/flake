@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795214685,
-        "narHash": "sha256-erlxrCtJoslY8Bv47fP7/ncMTg4bjCtSyBz1NPd4s/8=",
+        "lastModified": 1795823802,
+        "narHash": "sha256-XOUURwRU0kC/zmAoyFAmj6MH9m2fleotBjOH33LFSwU=",
         "owner": "linyinfeng",
         "repo": "angrr",
-        "rev": "6950485bdc17910d9a1346433a976357a742de11",
+        "rev": "c5b99175d72557e43e45ca45c635ce2a4a1a95a7",
         "type": "github"
       },
       "original": {
