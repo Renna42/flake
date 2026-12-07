@@ -248,10 +248,12 @@
         # keep-sorted start case=no
         "13xforever.language-x86-64-assembly"
         "aaron-bond.better-comments"
+        "alefragnani.project-manager"
         "astro-build.astro-vscode"
         "bradlc.vscode-tailwindcss"
         "christian-kohler.path-intellisense"
         "clinyong.vscode-css-modules"
+        "codezombiech.gitignore"
         "csstools.postcss"
         "cweijan.vscode-database-client2"
         "cweijan.vscode-office"
@@ -262,8 +264,10 @@
         "dbaeumer.vscode-eslint"
         "dnicolson.binary-plist"
         "docker.docker"
+        "donjayamanne.githistory"
         "DrBlury.protobuf-vsc"
         "dustypomerleau.rust-syntax"
+        "eamodio.gitlens"
         "EditorConfig.EditorConfig"
         "esbenp.prettier-vscode"
         "firefox-devtools.vscode-firefox-debug"
@@ -331,6 +335,7 @@
         "xshrim.txt-syntax"
         "yzhang.markdown-all-in-one"
         "zignd.html-css-class-completion"
+        "ziyasal.vscode-open-in-github"
         # keep-sorted end
       ];
     };
