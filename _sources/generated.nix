@@ -48,27 +48,27 @@
   };
   nvidia-patch = {
     pname = "nvidia-patch";
-    version = "7f30a61d159fa4c9644a7bf9d71a679c07062f5f";
+    version = "7cff7e2aace504f46fa088cd5ee02889350494fb";
     src = fetchFromGitHub {
       owner = "keylase";
       repo = "nvidia-patch";
-      rev = "7f30a61d159fa4c9644a7bf9d71a679c07062f5f";
+      rev = "7cff7e2aace504f46fa088cd5ee02889350494fb";
       fetchSubmodules = false;
-      sha256 = "sha256-lyD4TqgaWE0YwfauX7o8PdxVxQmai4LBckqXopN+m8s=";
+      sha256 = "sha256-CuZF4n1kTp/UAgdD5COv/dTvcr04GlMTR2ABjPdlzEw=";
     };
-    date = "2026-11-15";
+    date = "2026-11-27";
   };
   oh-my-rime = {
     pname = "oh-my-rime";
-    version = "0cf3d63c61d07a84834c031bad4ef8ac39b322d0";
+    version = "f71b73bf45473920250de715b2d082eca554c7ec";
     src = fetchFromGitHub {
       owner = "Mintimate";
       repo = "oh-my-rime";
-      rev = "0cf3d63c61d07a84834c031bad4ef8ac39b322d0";
+      rev = "f71b73bf45473920250de715b2d082eca554c7ec";
       fetchSubmodules = false;
-      sha256 = "sha256-vi9JMdSN3vdkHwVowTsJ1EEvYcaH92cb/VM47m8kRfY=";
+      sha256 = "sha256-mZifGT+UM2x6+TqsRFSLPPDSCNWh3wQU3FRRtH+d/kQ=";
     };
-    date = "2026-11-14";
+    date = "2026-11-29";
   };
   rime-custom-pinyin-dictionary = {
     pname = "rime-custom-pinyin-dictionary";
