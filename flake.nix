@@ -25,7 +25,7 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -65,7 +65,7 @@
     };
     crane.url = "github:ipetkov/crane";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     deploy-rs = {
@@ -180,7 +180,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     stylix = {
-      url = "github:nix-community/stylix/release-26.11";
+      url = "github:nix-community/stylix/release-26.05";
       inputs.flake-parts.follows = "flake-parts";
       inputs.nur.follows = "nur";
       inputs.nixpkgs.follows = "nixpkgs";
