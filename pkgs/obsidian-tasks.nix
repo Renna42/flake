@@ -11,13 +11,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "obsidian-tasks";
-  version = "8.6.0";
+  version = "8.7.0";
 
   src = fetchFromGitHub {
     owner = "obsidian-tasks-group";
     repo = "obsidian-tasks";
     rev = "${finalAttrs.version}";
-    hash = "sha256-oN/7xX+jvrCxeKxgJ8ZLdtgkU0rbz7onX+ZmimNaYqE=";
+    hash = "sha256-mEHcEWBmIqka6oQdB3rF5AVJnaefRL/oruGf02TYHB8=";
   };
 
   nativeBuildInputs = [
@@ -28,7 +28,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   offlineCache = fetchYarnDeps {
     inherit (finalAttrs) src;
-    hash = "sha256-Q/J1VOs6er+Kr7paHjmp+BwAgTDvg8nk+7kgLuP7KeA=";
+    hash = "sha256-RM56x3liXtPRPYbqXh34CChnbdtXLauy1Rn5oAK3ihw=";
   };
 
   buildPhase = ''
