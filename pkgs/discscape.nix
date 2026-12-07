@@ -6,16 +6,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "discscape";
-  version = "0-unstable-2026-11-14";
+  version = "0-unstable-2026-11-28";
 
   src = fetchFromGitHub {
     owner = "Isoheptane";
     repo = "discscape";
-    rev = "3c11cd127324a4ddb590a4e1d5816613df11d909";
-    hash = "sha256-GmKHSak6koDfaAl4B7YDQUm1HxMS3qBwYh0yTqhHn6c=";
+    rev = "80f08a3be5c67a84c2548e350cdb825bb6b8174d";
+    hash = "sha256-6o0lawti4+OXKV+4mBSLWhPqmS8OyJ7TVw+bydqdWrs=";
   };
 
-  cargoHash = "sha256-xRm/nHvRm+TJG2YAueGkVLavyI7wJ7Ot8DzFzK4yzmE=";
+  cargoHash = "sha256-6rv2MylJLaj9Dk+lLQ6oYAG0qoRtZUcglaMcijIFr8k=";
 
   passthru.updateScript = nix-update-script {
     extraArgs = [
