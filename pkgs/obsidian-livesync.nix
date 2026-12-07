@@ -10,16 +10,16 @@ buildNpmPackage (finalAttrs: {
   inherit nodejs;
 
   pname = "obsidian-livesync";
-  version = "1.0.50";
+  version = "1.0.54";
 
   src = fetchFromGitHub {
     owner = "vrtmrz";
     repo = "obsidian-livesync";
     rev = "${finalAttrs.version}";
-    hash = "sha256-LR3dHYgg0CeixEJs2gPTSXoMrrndaodayDyZ+XWeIzU=";
+    hash = "sha256-iEiWYXeOeW8OcYw6oFMX3qmM+n8YtKrlkYoutwvegx0=";
   };
 
-  npmDepsHash = "sha256-cOIobacyPqmLL4EuPczJxHmK5iqiEM+MvKhr25ZwhUU=";
+  npmDepsHash = "sha256-PLlGgou2qjbVN3vIuADRpIMhw0nC0f8/elRGoyEPECo=";
   npmFlags = ["--ignore-scripts"];
 
   buildPhase = ''
