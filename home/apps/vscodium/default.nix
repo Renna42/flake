@@ -267,7 +267,6 @@
         "donjayamanne.githistory"
         "DrBlury.protobuf-vsc"
         "dustypomerleau.rust-syntax"
-        "eamodio.gitlens"
         "EditorConfig.EditorConfig"
         "esbenp.prettier-vscode"
         "firefox-devtools.vscode-firefox-debug"
