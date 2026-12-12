@@ -335,6 +335,7 @@
         curl_pipe_shell = "INFO";
         mass_file_deletion = "MEDIUM";
         pipe_to_interpreter = "INFO";
+        plain_http_to_sink = "MEDIUM";
         shortened_url = "HIGH";
         wget_pipe_shell = "INFO";
         # keep-sorted end
