@@ -1,54 +1,10 @@
 {
   inputs,
-  lib,
   pkgs,
   unstablePkgs,
   ...
 }: let
   profileName = "renna";
-
-  p11-kit-proxy =
-    if pkgs.stdenv.isDarwin
-    then "${pkgs.p11-kit}/lib/p11-kit-proxy.dylib"
-    else "${pkgs.p11-kit}/lib/p11-kit-proxy.so";
-  p11-kit-trust =
-    if pkgs.stdenv.isDarwin
-    then "${pkgs.p11-kit}/lib/pkcs11/p11-kit-trust.dylib"
-    else "${pkgs.p11-kit}/lib/pkcs11/p11-kit-trust.so";
-
-  redirectnixwiki = inputs.firefox-addons.lib.buildFirefoxAddon rec {
-    pname = "RedirectNixWiki";
-    version = "1.0";
-    addonId = "redirect-nix-wiki@undesided.me";
-    derivationArgs = {
-      src = pkgs.fetchurl {
-        url = "https://addons.mozilla.org/firefox/downloads/file/4373121/redirectnixwiki-1.0.xpi";
-        hash = "sha256-ygnfXIv5bW7TTuh1PezvGICZq3fCSQ+G7hclRSNv0D8=";
-      };
-      meta = {
-        addonName = pname;
-        platform = lib.platforms.all;
-        license = lib.licenses.mit;
-      };
-    };
-  } {inherit lib pkgs;};
-
-  widevineproxy2 = inputs.firefox-addons.lib.buildFirefoxAddon rec {
-    pname = "WidevineProxy2";
-    version = "1.2.7";
-    addonId = "DevLARLEY@larley.dev";
-    derivationArgs = {
-      src = pkgs.fetchurl {
-        url = "https://github.com/DevLARLEY/WidevineProxy2/releases/download/v1.2.7/WidevineProxy2-1.2.7.xpi";
-        hash = "sha256-/24n9eRL5h2LQ1oi+TX+R9K2u4Y02pjYvaB3RTmXDhc=";
-      };
-      meta = {
-        addonName = pname;
-        platform = lib.platforms.all;
-        license = lib.licenses.gpl3Plus;
-      };
-    };
-  } {inherit lib pkgs;};
 in {
   imports = [inputs.betterfox-nix.homeModules.betterfox];
 
@@ -68,24 +24,20 @@ in {
     betterfox = {
       enable = true;
       profiles.${profileName}.settings = {
-        securefox.enable = true;
+        securefox = {
+          enable = true;
+          # Required by AdNauseam
+          tracking-protection."browser.contentblocking.category".value = "standard";
+        };
+
         peskyfox.enable = true;
       };
     };
+
     policies = {
       # keep-sorted start block=yes
-      AIControls = {
-        Default = {
-          Value = "blocked";
-          Locked = true;
-        };
-      };
       Certificates = {
         ImportEnterpriseRoots = true;
-      };
-      DNSOverHTTPS = {
-        Enabled = false;
-        Locked = true;
       };
       DisableAppUpdate = true;
       DisableFeedbackCommands = true;
@@ -117,11 +69,6 @@ in {
       };
       DisplayBookmarksToolbar = "never";
       DontCheckDefaultBrowser = true;
-      EnableTrackingProtection = {
-        Value = true;
-        Locked = true;
-        Category = "standard";
-      };
       FirefoxHome = {
         Highlights = false;
         Locked = true;
@@ -132,10 +79,6 @@ in {
         SponsoredTopSites = false;
         TopSites = false;
       };
-      GenerativeAI = {
-        Enabled = false;
-        Locked = true;
-      };
       HardwareAcceleration = true;
       Homepage = {
         URL = "about:home";
@@ -143,6 +86,7 @@ in {
         StartPage = "homepage";
       };
       IPProtectionAvailable = false;
+      NewTabPage = true;
       NoDefaultBookmarks = true;
       OfferToSaveLogins = false;
       OverrideFirstRunPage = "";
@@ -157,14 +101,8 @@ in {
         ];
       };
       SearchSuggestEnabled = true;
-      SecurityDevices = {
-        Add = {
-          inherit p11-kit-proxy p11-kit-trust;
-        };
-      };
       ShowHomeButton = false;
       SkipTermsOfUse = true;
-      TranslateEnabled = false;
       UseSystemPrintDialog = true;
       UserMessaging = {
         WhatsNew = false;
@@ -183,7 +121,7 @@ in {
         "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
           default_area = "navbar";
         };
-        "{5efceaa7-f3a2-4e59-a54b-85319448e305}" = {
+        "{bd311a81-4530-4fcc-9178-74006155461b}" = {
           default_area = "navbar";
         };
         # keep-sorted end
@@ -197,7 +135,6 @@ in {
         "browser.safebrowsing.phishing.enabled" = false;
         "browser.tabs.unloadTabInContextMenu" = true;
         "browser.urlbar.keepPanelOpenDuringImeComposition" = true;
-        "dom.security.https_only_mode" = false;
         "extensions.autoDisableScopes" = 0; # Auto enable installed extensions
         "extensions.ml.enabled" = false;
         "extensions.update.autoUpdateDefault" = false;
@@ -208,8 +145,6 @@ in {
         "gfx.webrender.all" = true;
         "gfx.webrender.compositor.force-enabled" = false; # FIXME: causes crashes
         "gfx.x11-egl.force-enabled" = true;
-        "image.avif.enabled" = true;
-        "image.jxl.enabled" = true;
         "media.av1.enabled" = true;
         "media.ffmpeg.vaapi.enabled" = true;
         "media.hardware-video-decoding.force-enabled" = true;
@@ -233,22 +168,27 @@ in {
       extensions = {
         packages = with pkgs.firefox-addons; [
           # keep-sorted start
+          adnauseam
           bewlycat
           bitwarden-password-manager
           clearurls
-          cors-everywhere
+          consent-o-matic
           darkreader
-          devtools-media-panel
+          dont-track-me-google1
           firefox-color
-          immersive-translate
-          redirectnixwiki
+          pakkujs
+          protondb-for-steam
+          read-frog-open-ai-translator
+          redirector
+          return-youtube-dislikes
           sponsorblock
+          sponsorskippernet
           steam-database
           tampermonkey
+          tweaks-for-youtube
           ublacklist
-          ublock-origin
           user-agent-string-switcher
-          widevineproxy2
+          vineless
           # keep-sorted end
         ];
         force = true;

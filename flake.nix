@@ -203,7 +203,7 @@
     assetsPath = ./assets;
     secretsPath = ./secrets;
 
-    overlays = (nixpkgs.lib.attrValues self.overlays) ++ import ./overlays {};
+    overlays = (nixpkgs.lib.attrValues self.overlays) ++ import ./overlays {inherit inputs;};
     globalSpecialArgs = {
       inherit
         inputs
