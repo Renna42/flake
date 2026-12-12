@@ -7,6 +7,7 @@
 }: {
   environment.systemPackages = with pkgs; [
     git
+    openssh
   ];
 
   networking.hostName = hostname;
