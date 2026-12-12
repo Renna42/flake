@@ -1,6 +1,6 @@
 {pkgs, ...}: let
   pcsclitePkg =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then pkgs.pcsclite
     else pkgs.pcscliteWithPolkit;
 in {

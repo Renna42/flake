@@ -11,11 +11,11 @@ in {
   programs.firefox = {
     enable = true;
     package =
-      if pkgs.stdenv.isLinux
+      if pkgs.stdenv.hostPlatform.isLinux
       then unstablePkgs.firefox
       else null;
     languagePacks =
-      if pkgs.stdenv.isLinux
+      if pkgs.stdenv.hostPlatform.isLinux
       then [
         "zh-CN"
         "en-US"

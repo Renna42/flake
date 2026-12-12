@@ -26,7 +26,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     flake-parts = {
@@ -65,8 +64,8 @@
     };
     crane.url = "github:ipetkov/crane";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     deploy-rs = {
       url = "github:serokell/deploy-rs";
@@ -100,11 +99,7 @@
       url = "github:hercules-ci/gitignore.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    home-manager-darwin = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
-    };
-    home-manager-nixos = {
+    home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -143,7 +138,7 @@
     };
     nixcord = {
       url = "github:kaylorben/nixcord";
-      inputs.home-manager.follows = "home-manager-nixos";
+      inputs.home-manager.follows = "home-manager";
       inputs.nix-darwin.follows = "darwin";
       inputs.nixpkgs-ci.follows = "nixpkgs-unstable";
       inputs.nixpkgs-packages.follows = "nixpkgs-unstable";
@@ -355,7 +350,7 @@
                   ./nixos/common
                   # keep-sorted start
                   inputs.disko.nixosModules.disko
-                  inputs.home-manager-nixos.nixosModules.home-manager
+                  inputs.home-manager.nixosModules.home-manager
                   inputs.nur-xddxdd.nixosModules.qemu-user-static-binfmt
                   inputs.sops-nix.nixosModules.sops
                   inputs.stylix.nixosModules.stylix
@@ -391,7 +386,7 @@
                   };
                 modules = [
                   ./darwin
-                  inputs.home-manager-darwin.darwinModules.home-manager
+                  inputs.home-manager.darwinModules.home-manager
                   inputs.sops-nix.darwinModules.sops
                 ];
               }

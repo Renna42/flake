@@ -69,7 +69,7 @@
   programs.git = {
     enable = true;
     package =
-      if pkgs.stdenv.isLinux
+      if pkgs.stdenv.hostPlatform.isLinux
       then pkgs.git.override {withLibsecret = true;}
       else pkgs.git;
     lfs.enable = true;
@@ -150,7 +150,7 @@
         sendmailCmd = "git-msgraph";
         from = email;
       };
-      credential.helper = lib.optionalString pkgs.stdenv.isLinux "libsecret";
+      credential.helper = lib.optionalString pkgs.stdenv.hostPlatform.isLinux "libsecret";
       core.autocrlf = "input";
       init.defaultBranch = "main";
       pull.rebase = true;
@@ -422,7 +422,7 @@
   };
 
   services.gpg-agent = {
-    enable = pkgs.stdenv.isLinux;
+    enable = pkgs.stdenv.hostPlatform.isLinux;
     enableFishIntegration = true;
     pinentry.package = pkgs.pinentry-qt;
   };

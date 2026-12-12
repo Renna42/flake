@@ -1,13 +1,13 @@
 {pkgs, ...}: let
   cmd =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then "cmd"
     else "ctrl";
 in {
   programs.kitty = {
     enable = true;
     package =
-      if !pkgs.stdenv.isDarwin
+      if !pkgs.stdenv.hostPlatform.isDarwin
       then pkgs.kitty
       else null;
     enableGitIntegration = true;

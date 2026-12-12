@@ -12,7 +12,6 @@ in {
   home.packages =
     (with pkgs; [
       # keep-sorted start case=no
-      alac
       bchunk
       chromaprint
       cuetools
@@ -43,7 +42,7 @@ in {
           rsgain # rsgain 3.8 added support for DSD format
         ]
         ++ (
-          if pkgs.stdenv.isLinux
+          if pkgs.stdenv.hostPlatform.isLinux
           then [
             mkvtoolnix
             n-m3u8dl-re # building dotnet packages on macOS too slow...

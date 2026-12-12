@@ -152,7 +152,7 @@ in {
     renna.kernel = lib.mkOption {
       type = lib.types.attrs;
       default =
-        if pkgs.stdenv.isx86_64
+        if pkgs.stdenv.hostPlatform.isx86_64
         then pkgs.cachyosKernels.linux-cachyos-latest-lto
         else pkgs.linux;
     };

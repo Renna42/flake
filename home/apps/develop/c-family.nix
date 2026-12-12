@@ -17,7 +17,7 @@
       pkgconf
       # keep-sorted end
     ]
-    ++ (lib.optionals pkgs.stdenv.isLinux [
+    ++ (lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       # Darwin platform have LLVM toolchain from Xcode
       clang-tools
       gcc

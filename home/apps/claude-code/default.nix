@@ -20,7 +20,7 @@
   programs.claude-code = {
     enable = true;
     package =
-      if !pkgs.stdenv.isDarwin
+      if !pkgs.stdenv.hostPlatform.isDarwin
       then unstablePkgs.claude-code
       else null;
     settings = {

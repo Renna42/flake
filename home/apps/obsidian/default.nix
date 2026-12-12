@@ -9,7 +9,7 @@ in {
   programs.obsidian = {
     enable = true;
     package =
-      if pkgs.stdenv.isLinux
+      if pkgs.stdenv.hostPlatform.isLinux
       then unstablePkgs.obsidian
       else null;
     cli.enable = true;

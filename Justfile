@@ -38,6 +38,9 @@ darwin-bootstrap:
 darwin-deploy *FLAGS:
   nh darwin switch .# -- --show-trace {{ FLAGS }}
 
+darwin-build *FLAGS:
+  nh darwin build .# -- --show-trace {{ FLAGS }}
+
 gc:
   # remove all generations older than 7 days
   sudo nix profile wipe-history --profile /nix/var/nix/profiles/system --older-than 7d

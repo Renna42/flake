@@ -13,7 +13,7 @@
   stylix = {
     enable = true;
     # Will be confilcting when defined in osConfig
-    overlays.enable = lib.mkForce (!pkgs.stdenv.isDarwin);
+    overlays.enable = lib.mkForce (!pkgs.stdenv.hostPlatform.isDarwin);
     image = pkgs.fetchurl {
       url = "https://pixiv.cat/134506443.png";
       hash = "sha256-ddDh9emHkiga0KUw7JlZyG/C4k9kKe5M9l9b/0YhMrg=";
@@ -44,14 +44,14 @@
       };
     };
     icons = {
-      enable = pkgs.stdenv.isLinux;
+      enable = pkgs.stdenv.hostPlatform.isLinux;
       package = pkgs.fluent-icon-theme;
       dark = "Fluent";
       light = "Fluent";
     };
   };
 
-  home.activation = lib.mkIf pkgs.stdenv.isDarwin {
+  home.activation = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     "setWallpaper" = lib.hm.dag.entryAfter ["writeBoundary"] ''
       if [ ! -f "${config.stylix.image}" ]; then
         echo Wallpaper file "${config.stylix.image}" not found.
