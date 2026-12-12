@@ -31,6 +31,7 @@ in {
       renna.justonecacophony
       renna.lapse-silero
       renna.orender
+      renna.qaac
       shntool
       wavpack
       yt-dlp

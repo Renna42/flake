@@ -38,6 +38,7 @@ lib.makeScope newScope (
       obsidian-tasks = callPackage ./obsidian-tasks.nix {};
       oh-my-rime = callPackage ./oh-my-rime.nix {};
       orender = callPackage ./orender.nix {};
+      qaac = callPackage ./qaac.nix {};
       rime-custom-pinyin-dictionary = callPackage ./rime-custom-pinyin-dictionary.nix {};
       rime-data = callPackage ./rime-data.nix {};
       rime-moetype = callPackage ./rime-moetype.nix {};
