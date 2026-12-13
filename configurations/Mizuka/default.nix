@@ -56,7 +56,6 @@
 
   renna = {
     kernel = pkgs.cachyosKernels.linux-cachyos-latest-lto-x86_64-v3;
-    sample-rate = 192000;
     enableMirrorSubstituter = true;
     enableCompatLibraries = true;
   };
