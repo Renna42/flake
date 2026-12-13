@@ -22,6 +22,7 @@
     # ../../nixos/hardware/ddcci.nix
     ../../nixos/hardware/disable-watchdog.nix
     ../../nixos/hardware/hdr.nix
+    ../../nixos/hardware/qmk.nix
 
     ../../nixos/services/pipewire
     ../../nixos/services/kmscon.nix

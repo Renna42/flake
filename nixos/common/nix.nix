@@ -44,8 +44,12 @@ in {
         builders-use-substitutes = true;
         connect-timeout = 5;
         download-buffer-size = 1024 * 1024 * 1024;
-        experimental-features = lib.mkForce "nix-command flakes auto-allocate-uids cgroups";
-        extra-experimental-features = lib.mkForce "nix-command flakes auto-allocate-uids cgroups";
+        experimental-features = [
+          "nix-command"
+          "flakes"
+          "auto-allocate-uids"
+          "cgroups"
+        ];
         fallback = true;
         keep-going = true;
         keep-outputs = true;
@@ -107,39 +111,39 @@ in {
           };
           exact = true;
         };
-        "nixos-26.05" = {
+        "nixos-26.11" = {
           from = {
             id = "nixpkgs";
             type = "indirect";
-            "ref" = "nixos-26.05";
+            "ref" = "nixos-26.11";
           };
           to = {
             type = "tarball";
-            url = "${channelsMirror}/nixpkgs-26.05/nixexprs.tar.zst";
+            url = "${channelsMirror}/nixpkgs-26.11/nixexprs.tar.zst";
           };
           exact = true;
         };
-        "nixos-26.05-small" = {
+        "nixos-26.11-small" = {
           from = {
             id = "nixpkgs";
             type = "indirect";
-            "ref" = "nixos-26.05-small";
+            "ref" = "nixos-26.11-small";
           };
           to = {
             type = "tarball";
-            url = "${channelsMirror}/nixos-26.05-small/nixexprs.tar.zst";
+            url = "${channelsMirror}/nixos-26.11-small/nixexprs.tar.zst";
           };
           exact = true;
         };
-        "nixpkgs-26.05-darwin" = {
+        "nixpkgs-26.11" = {
           from = {
             id = "nixpkgs";
             type = "indirect";
-            "ref" = "nixpkgs-26.05-darwin";
+            "ref" = "nixpkgs-26.11";
           };
           to = {
             type = "tarball";
-            url = "${channelsMirror}/nixpkgs-26.05-darwin/nixexprs.tar.zst";
+            url = "${channelsMirror}/nixpkgs-26.11/nixexprs.tar.zst";
           };
           exact = true;
         };
@@ -153,7 +157,7 @@ in {
         allowUnfree = true;
         android_sdk.accept_license = true;
         permittedInsecurePackages = [
-          "ventoy-1.1.12"
+          "ventoy-1.1.18"
         ];
       };
     };

@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
   services = {
     displayManager.plasma-login-manager.enable = true;
     desktopManager.plasma6.enable = true;
@@ -10,6 +14,9 @@
     elisa
     discover
   ];
+
+  programs.kde-pim.enable = lib.mkOverride 999 false;
+
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
   };

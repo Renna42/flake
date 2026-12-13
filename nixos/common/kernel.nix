@@ -166,7 +166,6 @@ in {
           "-19"
           "-T0"
         ];
-        systemd.enable = true;
       };
       kernelPackages = myKernelPackageFor config.renna.kernel;
       kernelParams = [

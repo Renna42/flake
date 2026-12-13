@@ -26,18 +26,13 @@
 
       # Required
       glib
-      gtk2
 
       # Inspired by steam
-      # https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/st/steam/package.nix#L36-L85
+      # https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/st/steam/package.nix
       networkmanager
       vulkan-loader
       libgbm
       libdrm
-      libxcrypt
-      coreutils
-      pciutils
-      zenity
       # glibc_multi.bin # Seems to cause issue in ARM
 
       # # Without these it silently fails
@@ -48,7 +43,6 @@
       libxi
       libsm
       libice
-      gnome2.GConf
       nspr
       nss
       cups
@@ -57,8 +51,6 @@
       libusb1
       dbus-glib
       ffmpeg
-      # Only libraries are needed from those two
-      libudev0-shim
 
       # needed to run unity
       gtk3
@@ -77,9 +69,7 @@
       libxmu
       libogg
       libvorbis
-      SDL
       SDL2_image
-      glew_1_10
       libidn
       onetbb
 
@@ -88,27 +78,17 @@
       freeglut
       libjpeg
       libpng
-      libpng12
       libsamplerate
-      libmikmod
       libtheora
       libtiff
       pixman
       speex
-      SDL_image
-      SDL_ttf
-      SDL_mixer
       SDL2_ttf
       SDL2_mixer
-      libappindicator-gtk2
-      libdbusmenu-gtk2
-      libindicator-gtk2
-      libcaca
       libcanberra
       libgcrypt
       libvpx
       librsvg
-      libxft
       libvdpau
       # ...
       # Some more libraries that I needed to run programs
@@ -127,11 +107,11 @@
       libxcrypt-legacy # For natron
       libGLU # For natron
 
-      kdePackages.wayland
+      wayland
 
       # Appimages need fuse, e.g. https://musescore.org/fr/download/musescore-x86_64.AppImage
       fuse
-      e2fsprogs
+      fuse3
     ]);
   };
 }

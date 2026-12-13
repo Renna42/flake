@@ -55,9 +55,9 @@
 
       DefaultLimitNOFILE = "2048:2097152";
     };
-    user.extraConfig = ''
-      DefaultLimitNOFILE=1024:1048576
-    '';
+    user.settings.Manager = {
+      DefaultLimitNOFILE = "1024:1048576";
+    };
     tmpfiles.rules = [
       # Improve performance for applications that use tcmalloc
       # https://github.com/google/tcmalloc/blob/master/docs/tuning.md#system-level-optimizations

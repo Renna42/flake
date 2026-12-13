@@ -20,7 +20,6 @@ in {
 
     home-manager = {
       sharedModules = [
-        inputs.stylix.homeModules.stylix
         inputs.catppuccin.homeModules.catppuccin
         inputs.sops-nix.homeManagerModules.sops
       ];

@@ -68,10 +68,7 @@
   # Command-line Apps
   programs.git = {
     enable = true;
-    package =
-      if pkgs.stdenv.hostPlatform.isLinux
-      then pkgs.git.override {withLibsecret = true;}
-      else pkgs.git;
+    package = pkgs.gitFull;
     lfs.enable = true;
     signing = {
       key = ''

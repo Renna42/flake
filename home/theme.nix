@@ -12,8 +12,6 @@
 
   stylix = {
     enable = true;
-    # Will be confilcting when defined in osConfig
-    overlays.enable = lib.mkForce (!pkgs.stdenv.hostPlatform.isDarwin);
     image = pkgs.fetchurl {
       url = "https://pixiv.cat/134506443.png";
       hash = "sha256-ddDh9emHkiga0KUw7JlZyG/C4k9kKe5M9l9b/0YhMrg=";

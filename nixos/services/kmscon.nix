@@ -1,8 +1,8 @@
 _: {
   services.kmscon = {
     enable = true;
-    extraConfig = ''
-      font-dpi=120
-    '';
+    config = {
+      font-dpi = 120;
+    };
   };
 }

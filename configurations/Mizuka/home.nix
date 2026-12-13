@@ -53,8 +53,8 @@
               localsend
               makemkv
               mediainfo
-              motrix-next
               qbittorrent-enhanced
+              rayburst
               renna.aegisub-arch1t3cht
               renna.exactaudiocopy
               roomeqwizard
