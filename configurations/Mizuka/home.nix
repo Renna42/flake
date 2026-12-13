@@ -38,6 +38,7 @@
       {
         renna.syncthing.rime = true;
         services.tailscale-systray.enable = true;
+        stylix.targets.qt.enable = false;
         home = {
           packages = with pkgs;
             [
