@@ -54,11 +54,9 @@
               localsend
               makemkv
               mediainfo
-              qbittorrent-enhanced
               rayburst
               renna.aegisub-arch1t3cht
               renna.exactaudiocopy
-              roomeqwizard
               strawberry
               teamspeak6-client
               ventoy-full
