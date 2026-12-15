@@ -49,10 +49,15 @@
       squashfsTools
       gparted-full
       nvme-cli
+      renna.operasucks
     ]
     ++ (with unstablePkgs; [
       bitwarden-desktop
     ]);
+
+  services.udev.packages = with pkgs; [
+    renna.operasucks
+  ];
 
   renna = {
     kernel = pkgs.cachyosKernels.linux-cachyos-latest-lto-x86_64-v3;

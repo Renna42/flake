@@ -37,6 +37,7 @@ lib.makeScope newScope (
       obsidian-livesync = callPackage ./obsidian-livesync.nix {};
       obsidian-tasks = callPackage ./obsidian-tasks.nix {};
       oh-my-rime = callPackage ./oh-my-rime.nix {};
+      operasucks = callPackage ./operasucks {};
       orender = callPackage ./orender.nix {};
       qaac = callPackage ./qaac.nix {};
       rime-custom-pinyin-dictionary = callPackage ./rime-custom-pinyin-dictionary.nix {};

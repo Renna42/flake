@@ -1,4 +1,8 @@
-{assetsPath, ...}: {
+{
+  assetsPath,
+  pkgs,
+  ...
+}: {
   imports = [
     ./base.nix
     ./theme.nix
@@ -25,6 +29,10 @@
     ./apps/android.nix
     ./apps/media-tools.nix
     ./apps/shell-utils.nix
+  ];
+
+  home.packages = with pkgs; [
+    renna.operasucks
   ];
 
   # man.package default to null on darwin
