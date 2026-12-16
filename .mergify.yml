@@ -2,6 +2,17 @@ pull_request_rules:
   - name: automatic merge for Dependabot pull requests
     conditions:
       - author=dependabot[bot]
+      - "#check-failure=0"
     actions:
       merge:
         method: rebase
+      delete_head_branch: {}
+  - name: automatic merge for nvfetcher updates
+    conditions:
+      - author=github-actions[bot]
+      - head=update/nvfetcher
+      - "#check-failure=0"
+    actions:
+      merge:
+        method: rebase
+      delete_head_branch: {}
