@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import struct
 import sys
 import time
+from dataclasses import dataclass
+from enum import IntEnum
 
 import hid
 
 VID = 0x2FC6
-PIDS = {
+
+DEVICES: dict[int, str] = {
     0xF171: "GLITTER OPERA",  # UAC 2.0 (High-Speed 480 Mb/s)
     0xB0A0: "GLITTER OPERA",  # UAC 1.0 (Full-Speed 12 Mb/s)
     0xF172: "GLITTER OPERA S",  # UAC 2.0 (High-Speed 480 Mb/s)
     0xB0A1: "GLITTER OPERA S",  # UAC 1.0 (Full-Speed 12 Mb/s)
 }
 
-AUDIO_FORMAT_MAP = {
+AUDIO_FORMATS: dict[int, str] = {
     0: "PCM 44.1 kHz",
     1: "PCM 48 kHz",
     2: "PCM 88.2 kHz",
@@ -45,18 +52,18 @@ AUDIO_FORMAT_MAP = {
     39: "Native512 24.576 MHz",
 }
 
-UAC_MODE_MAP = {
+UAC_MODES: dict[int, str] = {
     1: "UAC 1.0",
     2: "UAC 1.0 (Alt)",
     4: "UAC 2.0",
 }
 
-OUTPUT_LEVEL_MAP = {
+OUTPUT_GAINS: dict[int, str] = {
     0: "Low Gain",
     1: "High Gain",
 }
 
-FILTER_MAP = {
+DIGITAL_FILTERS: dict[int, str] = {
     0: "Minimum Phase Fast Roll-off (Classic)",
     1: "Linear Phase Fast Roll-off",
     2: "Minimum Phase Slow Roll-off (Phono)",
@@ -64,277 +71,270 @@ FILTER_MAP = {
     4: "Non-Oversampling (NOS)",
 }
 
-# ---------------------------------------------------------------------------
-# ComTrue Native HID Packet & Mailbox Primitives
-# ---------------------------------------------------------------------------
+
+class HidCmd(IntEnum):
+    WRITE_REG = 0xA0
+    READ_REG = 0xA2
+    READ_ACK = 0xA3
 
 
-def open_opera():
-    for pid, name in PIDS.items():
-        all_devs = hid.enumerate(VID, pid)
-        if not all_devs:
-            continue
-        devs = [d for d in all_devs if d.get("usage_page") == 0xFF00]
-        if not devs:
-            devs = [d for d in all_devs if d.get("interface_number") == 2]
-        if not devs:
-            devs = all_devs
-        h = hid.device()
-        h.open_path(devs[0]["path"])
-        return h, name
-    raise RuntimeError("GLITTER OPERA / OPERA S device not found")
+class McuMailbox(IntEnum):
+    IDLE = 0x00
+    XDATA_WRITE = 0xD0
+    XDATA_WRITE_DONE = 0xD1
+    XDATA_READ = 0xD2
+    XDATA_READ_DONE = 0xD3
 
 
-def make_packet(cmd, addr, val=0):
-    buf = bytearray(64)
-    buf[0] = 0x01  # Report ID
-    buf[1] = 0x08  # ComTrue Magic 1
-    buf[2] = 0xCE  # ComTrue Magic 2
-    buf[3] = cmd
-    buf[4] = 0x01
-    buf[5] = 0x01
-    buf[6] = addr
-    buf[7] = val
-    buf[8] = addr
-    buf[9] = val
-    return bytes(buf)
+class XdataAddr(IntEnum):
+    AUDIO_FORMAT = 0x0621
+    USB_CONNECTED = 0x063A
+    DIGITAL_FILTER = 0x0668
+    HARDWARE_VOLUME = 0x066B
+    FILTER_TRIGGER = 0x066E
+    OUTPUT_GAIN = 0x0671
+    UAC_MODE = 0x068E
 
 
-def write_reg(h, addr, val, delay=0.005):
-    h.send_feature_report(make_packet(0xA0, addr, val))
-    if delay > 0:
-        time.sleep(delay)
+class ComTruePacket:
+    """Packs and unpacks 64-byte ComTrue vendor HID feature reports."""
+
+    REPORT_ID = 0x01
+    MAGIC = (0x08, 0xCE)
+    _TX_STRUCT = struct.Struct("<10B54x")
+    _RX_STRUCT = struct.Struct("<10B")
+
+    @classmethod
+    def encode(cls, cmd: HidCmd, addr: int, val: int = 0) -> bytes:
+        return cls._TX_STRUCT.pack(
+            cls.REPORT_ID,
+            cls.MAGIC[0],
+            cls.MAGIC[1],
+            int(cmd),
+            0x01,
+            0x01,
+            addr & 0xFF,
+            val & 0xFF,
+            addr & 0xFF,
+            val & 0xFF,
+        )
+
+    @classmethod
+    def decode_read_response(cls, raw: bytes | bytearray | list[int]) -> int | None:
+        buf = bytes(raw)
+        if len(buf) < cls._RX_STRUCT.size:
+            return None
+        fields = cls._RX_STRUCT.unpack_from(buf)
+        # Offset shifts by 1 byte depending on whether the OS HID backend includes Report ID
+        if fields[3] == HidCmd.READ_ACK:
+            return fields[9]
+        if fields[2] == HidCmd.READ_ACK:
+            return fields[8]
+        return None
 
 
-def read_reg(h, addr, delay=0.005):
-    h.send_feature_report(make_packet(0xA2, addr, 0))
-    for _ in range(50):
-        resp = h.get_feature_report(0x01, 65)
-        if len(resp) >= 10:
-            if resp[3] == 0xA3:
-                return resp[9]
-            if resp[2] == 0xA3:
-                return resp[8]
+@dataclass(frozen=True)
+class DeviceStatus:
+    model: str
+    usb_connected: bool
+    uac_mode: str
+    audio_format: str
+    volume_percent: int
+    output_gain: str
+    filter_index: int
+    filter_name: str
+
+    def __str__(self) -> str:
+        return "\n".join(
+            [
+                f"Device Model   : {self.model}",
+                f"USB Host       : {'Connected' if self.usb_connected else 'Disconnected'}",
+                f"UAC Mode       : {self.uac_mode}",
+                f"Audio Format   : {self.audio_format}",
+                f"Hardware Volume: {self.volume_percent}%",
+                f"Output Gain    : {self.output_gain}",
+                f"Digital Filter : [{self.filter_index}] {self.filter_name}",
+            ]
+        )
+
+
+class OperaDevice:
+    """Context-managed HID controller for GLITTER OPERA / OPERA S."""
+
+    VENDOR_USAGE_PAGE = 0xFF00
+    VENDOR_INTERFACE = 2
+    MAX_VOLUME_STEPS = 60
+
+    def __init__(self, handle: hid.device, model: str) -> None:
+        self._handle = handle
+        self.model = model
+
+    @classmethod
+    def connect(cls) -> OperaDevice:
+        for pid, model in DEVICES.items():
+            interfaces = hid.enumerate(VID, pid)
+            if not interfaces:
+                continue
+            target = (
+                next(
+                    (
+                        d
+                        for d in interfaces
+                        if d.get("usage_page") == cls.VENDOR_USAGE_PAGE
+                    ),
+                    None,
+                )
+                or next(
+                    (
+                        d
+                        for d in interfaces
+                        if d.get("interface_number") == cls.VENDOR_INTERFACE
+                    ),
+                    None,
+                )
+                or interfaces[0]
+            )
+            handle = hid.device()
+            handle.open_path(target["path"])
+            return cls(handle, model)
+        raise RuntimeError("GLITTER OPERA / OPERA S device not found")
+
+    def close(self) -> None:
+        self._handle.close()
+
+    def __enter__(self) -> OperaDevice:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    def write_reg(self, addr: int, val: int, delay: float = 0.005) -> None:
+        self._handle.send_feature_report(
+            ComTruePacket.encode(HidCmd.WRITE_REG, addr, val)
+        )
         if delay > 0:
             time.sleep(delay)
-    raise TimeoutError(f"Timeout reading register 0x{addr:02X}")
+
+    def read_reg(self, addr: int, delay: float = 0.005) -> int:
+        self._handle.send_feature_report(ComTruePacket.encode(HidCmd.READ_REG, addr, 0))
+        for _ in range(50):
+            resp = self._handle.get_feature_report(ComTruePacket.REPORT_ID, 65)
+            value = ComTruePacket.decode_read_response(resp)
+            if value is not None:
+                return value
+            if delay > 0:
+                time.sleep(delay)
+        raise TimeoutError(f"Timeout reading register 0x{addr:02X}")
+
+    def _wait_mailbox(
+        self, expected: McuMailbox, retries: int = 30, poll_interval: float = 0.005
+    ) -> None:
+        for _ in range(retries):
+            if (
+                self.read_reg(0x90, delay=0 if poll_interval < 0.005 else 0.005)
+                == expected
+            ):
+                return
+            if poll_interval > 0:
+                time.sleep(poll_interval)
+        raise TimeoutError(f"Timeout waiting for MCU mailbox state 0x{expected:02X}")
+
+    def read_xdata(self, addr: int) -> int:
+        self.write_reg(0x00, 0x00)
+        self.write_reg(0x91, (addr >> 8) & 0xFF)
+        self.write_reg(0x92, addr & 0xFF)
+        self.write_reg(0x90, McuMailbox.XDATA_READ)
+        self._wait_mailbox(McuMailbox.XDATA_READ_DONE)
+        val = self.read_reg(0xA0)
+        self.write_reg(0x90, McuMailbox.IDLE)
+        return val
+
+    def write_xdata(self, addr: int, val: int) -> None:
+        self.write_reg(0x00, 0x00)
+        self.write_reg(0x91, (addr >> 8) & 0xFF)
+        self.write_reg(0x92, addr & 0xFF)
+        self.write_reg(0x93, val & 0xFF)
+        self.write_reg(0x90, McuMailbox.XDATA_WRITE)
+        self._wait_mailbox(McuMailbox.XDATA_WRITE_DONE)
+        self.write_reg(0x90, McuMailbox.IDLE)
+
+    def get_status(self) -> DeviceStatus:
+        usb_host = self.read_xdata(XdataAddr.USB_CONNECTED)
+        uac_code = self.read_xdata(XdataAddr.UAC_MODE)
+        fmt_code = self.read_xdata(XdataAddr.AUDIO_FORMAT)
+        raw_vol = self.read_xdata(XdataAddr.HARDWARE_VOLUME)
+        gain_code = self.read_xdata(XdataAddr.OUTPUT_GAIN)
+        filt_idx = self.read_xdata(XdataAddr.DIGITAL_FILTER)
+
+        return DeviceStatus(
+            model=self.model,
+            usb_connected=bool(usb_host),
+            uac_mode=UAC_MODES.get(uac_code, "Unknown"),
+            audio_format=AUDIO_FORMATS.get(fmt_code, "Unknown"),
+            volume_percent=round(raw_vol * 100 / self.MAX_VOLUME_STEPS),
+            output_gain=OUTPUT_GAINS.get(gain_code, "Unknown"),
+            filter_index=filt_idx,
+            filter_name=DIGITAL_FILTERS.get(filt_idx, "Unknown"),
+        )
+
+    def set_filter(self, target: int) -> int:
+        if target not in DIGITAL_FILTERS:
+            raise ValueError("Filter mode must be an integer between 0 and 4")
+        # Firmware increments XDATA_0668 mod 5, updates DAC I2C, and persists to Flash when XDATA_066E == 1
+        self.write_xdata(XdataAddr.DIGITAL_FILTER, (target - 1) % 5)
+        self.write_xdata(XdataAddr.FILTER_TRIGGER, 0x01)
+        time.sleep(0.05)
+        return self.read_xdata(XdataAddr.DIGITAL_FILTER)
 
 
-def mcu_read_xdata(h, addr):
-    write_reg(h, 0x00, 0x00)
-    write_reg(h, 0x91, (addr >> 8) & 0xFF)
-    write_reg(h, 0x92, addr & 0xFF)
-    write_reg(h, 0x90, 0xD2)
-    for _ in range(30):
-        if read_reg(h, 0x90) == 0xD3:
-            val = read_reg(h, 0xA0)
-            write_reg(h, 0x90, 0x00)
-            return val
-        time.sleep(0.005)
-    raise TimeoutError(f"Timeout reading MCU XDATA 0x{addr:04X}")
+class OperaCLI:
+    """Command-line interface for OperaDevice."""
 
+    @classmethod
+    def build_parser(cls) -> argparse.ArgumentParser:
+        filter_help = "\n".join(f"  {k}: {v}" for k, v in DIGITAL_FILTERS.items())
+        parser = argparse.ArgumentParser(
+            prog="operasucks",
+            description="HID status reader and digital filter controller for GLITTER OPERA / OPERA S.",
+            epilog=f"Digital filter modes:\n{filter_help}",
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+        )
+        subparsers = parser.add_subparsers(dest="command")
 
-def mcu_write_xdata(h, addr, val):
-    write_reg(h, 0x00, 0x00)
-    write_reg(h, 0x91, (addr >> 8) & 0xFF)
-    write_reg(h, 0x92, addr & 0xFF)
-    write_reg(h, 0x93, val & 0xFF)
-    write_reg(h, 0x90, 0xD0)
-    for _ in range(30):
-        if read_reg(h, 0x90) == 0xD1:
-            write_reg(h, 0x90, 0x00)
-            return
-        time.sleep(0.005)
-    raise TimeoutError(f"Timeout writing MCU XDATA 0x{addr:04X}")
+        subparsers.add_parser(
+            "status",
+            help="Show current device status (default when no subcommand is given)",
+        )
 
+        filter_parser = subparsers.add_parser(
+            "filter", help="Set digital filter mode (0..4, persists to Flash)"
+        )
+        filter_parser.add_argument(
+            "mode",
+            type=int,
+            choices=sorted(DIGITAL_FILTERS.keys()),
+            help="Filter index (0..4)",
+        )
 
-# ---------------------------------------------------------------------------
-# Status Display & Read-Only SPI Flash Dump
-# ---------------------------------------------------------------------------
+        return parser
 
+    @classmethod
+    def run(cls, argv: list[str] | None = None) -> None:
+        raw_args = list(sys.argv[1:] if argv is None else argv)
+        if len(raw_args) == 1 and raw_args[0].isdigit():
+            raw_args = ["filter", raw_args[0]]
 
-def spi_read_jedec_id(h):
-    write_reg(h, 0x00, 0x00)
-    write_reg(h, 0x90, 0x54)
-    for _ in range(30):
-        if read_reg(h, 0x90) == 0x55:
-            res = tuple(read_reg(h, 0xA0 + i) for i in range(3))
-            write_reg(h, 0x90, 0x00)
-            return res
-        time.sleep(0.005)
-    raise TimeoutError("Timeout reading SPI Flash JEDEC ID")
+        args = cls.build_parser().parse_args(raw_args)
 
-
-def parse_size(spec: str, default_all=None) -> int:
-    s = spec.strip().lower()
-    if s == "all":
-        if default_all is None:
-            raise ValueError(
-                "Cannot infer Flash capacity from JEDEC ID; please specify size manually"
-            )
-        return default_all
-    if s.endswith("k"):
-        return int(s[:-1], 0) * 1024
-    if s.endswith("m"):
-        return int(s[:-1], 0) * 1024 * 1024
-    return int(s, 0)
-
-
-def dump_spi_flash(
-    h, name, out_path: str, size_spec: str = "64k", start_spec: str = "0"
-):
-    """Read-only dump of external SPI Flash via code_AA1 command 0x50."""
-    mfr, mem_type, cap_code = spi_read_jedec_id(h)
-    jedec_cap = (1 << cap_code) if 0x0E <= cap_code <= 0x18 else None
-    cap_str = f"{jedec_cap // 1024} KB" if jedec_cap else "Unknown"
-
-    start = parse_size(start_spec)
-    size = parse_size(size_spec, jedec_cap)
-    if size <= 0:
-        raise ValueError("Export size must be greater than 0")
-
-    print(
-        f"[{name}] SPI Flash JEDEC ID: {mfr:02X} {mem_type:02X} {cap_code:02X} (Capacity: {cap_str})"
-    )
-    print(
-        f"Dumping: start 0x{start:06X} | size 0x{size:X} ({size} bytes) -> {out_path}"
-    )
-
-    out = bytearray()
-    t0 = time.monotonic()
-
-    write_reg(h, 0x00, 0x00, delay=0)
-    last_hi = None
-    last_mid = None
-
-    for offset in range(0, size, 4):
-        addr = start + offset
-        hi = (addr >> 16) & 0xFF
-        mid = (addr >> 8) & 0xFF
-        lo = addr & 0xFF
-
-        if hi != last_hi:
-            write_reg(h, 0x91, hi, delay=0)
-            last_hi = hi
-        if mid != last_mid:
-            write_reg(h, 0x92, mid, delay=0)
-            last_mid = mid
-        write_reg(h, 0x93, lo, delay=0)
-        write_reg(h, 0x90, 0x50, delay=0)
-
-        for _ in range(100):
-            if read_reg(h, 0x90, delay=0) == 0x51:
-                break
-            time.sleep(0.0005)
-        else:
-            raise TimeoutError(f"Timeout reading SPI Flash at 0x{addr:06X}")
-
-        chunk = bytes(read_reg(h, 0xA0 + i, delay=0) for i in range(4))
-        out.extend(chunk[: min(4, size - offset)])
-
-        done = len(out)
-        if done % 1024 == 0 or done == size:
-            elapsed = max(time.monotonic() - t0, 1e-3)
-            pct = done * 100.0 / size
-            rate = done / elapsed
-            eta = (size - done) / rate if rate > 0 else 0
-            print(
-                f"\rProgress: {done:7d}/{size} bytes ({pct:5.1f}%) | {rate:6.0f} B/s | ETA {eta:4.1f}s",
-                end="",
-                flush=True,
-            )
-
-    write_reg(h, 0x90, 0x00, delay=0.005)
-    print()
-    with open(out_path, "wb") as f:
-        f.write(out)
-    print(f"Dump complete, saved to: {out_path} ({len(out)} bytes)")
-
-
-def show_status(h, name: str):
-    """Display read-only device status."""
-    usb_host = mcu_read_xdata(h, 0x063A)
-    stream_active = mcu_read_xdata(h, 0x0636)
-    uac_mode = mcu_read_xdata(h, 0x068E)
-    fmt_code = mcu_read_xdata(h, 0x0621)
-    key_vol = mcu_read_xdata(h, 0x066B)
-    out_level = mcu_read_xdata(h, 0x0671)
-    filt_mode = mcu_read_xdata(h, 0x0668)
-
-    vol_pct = round(key_vol * 100 / 60)
-
-    print(f"Device Model   : {name}")
-    print(f"USB Host       : {'Connected' if usb_host else 'Disconnected'}")
-    print(f"Audio Stream   : {'Active / Playing' if stream_active else 'Idle / Muted'}")
-    print(f"UAC Mode       : {UAC_MODE_MAP.get(uac_mode, 'Unknown')}")
-    print(f"Audio Format   : {AUDIO_FORMAT_MAP.get(fmt_code, 'Unknown')}")
-    print(f"Hardware Volume: {vol_pct}%")
-    print(f"Output Gain    : {OUTPUT_LEVEL_MAP.get(out_level, 'Unknown')}")
-    print(f"Digital Filter : [{filt_mode}] {FILTER_MAP.get(filt_mode, 'Unknown')}")
-
-
-# ---------------------------------------------------------------------------
-# Digital Filter Control (0..4)
-# ---------------------------------------------------------------------------
-
-
-def set_digital_filter(h, name: str, target: int):
-    """Trigger firmware main loop to switch digital filter (0..4) and persist to Flash."""
-    if target not in FILTER_MAP:
-        raise ValueError("Filter mode must be an integer between 0 and 4")
-
-    # Main loop increments XDATA_0668 mod 5, writes I2C, and saves to Flash when XDATA_066E == 1
-    mcu_write_xdata(h, 0x0668, (target - 1) % 5)
-    mcu_write_xdata(h, 0x066E, 0x01)
-    time.sleep(0.05)
-
-    actual = mcu_read_xdata(h, 0x0668)
-    print(
-        f"[{name}] Digital filter set -> [{actual}] {FILTER_MAP.get(actual, 'Unknown')}"
-    )
-
-
-# ---------------------------------------------------------------------------
-# CLI Entrypoint
-# ---------------------------------------------------------------------------
-
-
-def print_usage():
-    print("Usage:")
-    print("  operasucks                       Show current device status")
-    print("  operasucks <0..4>                Set digital filter (persists to Flash)")
-    for k, v in FILTER_MAP.items():
-        print(f"    {k}: {v}")
-    print(
-        "  operasucks dump <out.bin> [size] Dump SPI Flash (read-only, e.g. 64k / all)"
-    )
-
-
-def main():
-    args = sys.argv[1:]
-    if args and args[0] in ("-h", "--help", "help"):
-        print_usage()
-        return
-
-    h, name = open_opera()
-    try:
-        if not args:
-            show_status(h, name)
-        elif len(args) == 2 and args[0].lower() == "filter" and args[1].isdigit():
-            set_digital_filter(h, name, int(args[1]))
-        elif len(args) == 1 and args[0].isdigit():
-            set_digital_filter(h, name, int(args[0]))
-        elif args[0] == "dump" and len(args) >= 2:
-            out_path = args[1]
-            size_spec = args[2] if len(args) >= 3 else "64k"
-            start_spec = args[3] if len(args) >= 4 else "0"
-            dump_spi_flash(h, name, out_path, size_spec, start_spec)
-        else:
-            print_usage()
-            sys.exit(1)
-    finally:
-        h.close()
+        with OperaDevice.connect() as dev:
+            if args.command in (None, "status"):
+                print(dev.get_status())
+            elif args.command == "filter":
+                actual = dev.set_filter(args.mode)
+                print(
+                    f"[{dev.model}] Digital filter set -> [{actual}] {DIGITAL_FILTERS.get(actual, 'Unknown')}"
+                )
 
 
 if __name__ == "__main__":
-    main()
+    OperaCLI.run()
