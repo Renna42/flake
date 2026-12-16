@@ -32,9 +32,16 @@ jobs:
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
+        id: cpr
         with:
           commit-message: "nvfetcher: update sources"
           title: "nvfetcher: update sources"
           body: "Automated weekly `nvfetcher` source update."
           branch: "update/nvfetcher"
           delete-branch: true
+
+      - name: Enable auto-merge
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge --auto --rebase "${{ steps.cpr.outputs.pull-request-number }}"
