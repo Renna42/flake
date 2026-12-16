@@ -16,6 +16,7 @@ _: {
       ESTKme = 6738199509;
       Infuse = 1136220934;
       Mactracker = 430255202;
+      NepTunes = 1006739057;
       QQ = 451108668;
       WeChat = 836500024;
       Xcode = 497799835;
