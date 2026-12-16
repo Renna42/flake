@@ -60,15 +60,15 @@
   };
   oh-my-rime = {
     pname = "oh-my-rime";
-    version = "f71b73bf45473920250de715b2d082eca554c7ec";
+    version = "d5ebeef134b4fb7307e2b50837ef26995e9a5125";
     src = fetchFromGitHub {
       owner = "Mintimate";
       repo = "oh-my-rime";
-      rev = "f71b73bf45473920250de715b2d082eca554c7ec";
+      rev = "d5ebeef134b4fb7307e2b50837ef26995e9a5125";
       fetchSubmodules = false;
-      sha256 = "sha256-mZifGT+UM2x6+TqsRFSLPPDSCNWh3wQU3FRRtH+d/kQ=";
+      sha256 = "sha256-90WGrr16WthxpOcuNw0plcfXb9nS3uvaNuiKeU5fXlo=";
     };
-    date = "2026-11-29";
+    date = "2026-12-16";
   };
   rime-custom-pinyin-dictionary = {
     pname = "rime-custom-pinyin-dictionary";
