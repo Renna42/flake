@@ -14,7 +14,7 @@
             "owner": "mpv-player",
             "repo": "mpv",
             "rev": "413ff0b1cd4585294803308a1a14be2fad30cede",
-            "sha256": "sha256-4cNUDiVdlbzk2ESGG9M46SDvZBWaBeqdVOxA3nuda7M=",
+            "sha256": "sha256-ZmX0cSFqeVj6Wa1Qq9L36iHTXqjOUaGFnVZ0sAUPB4c=",
             "sparseCheckout": [],
             "type": "github"
         },
@@ -56,7 +56,7 @@
             "owner": "mgth",
             "repo": "mpv",
             "rev": "e4ef2fb55c17954fe564ca83f40091d8000b4518",
-            "sha256": "sha256-h+U1ws7d55o4PcnVpQnOcXMF4rYlcZImhTZf1cE9Q/g=",
+            "sha256": "sha256-F3INjLR6mZfKalhHT2FmQ24N2iuLm48YruvFRfxYbr8=",
             "sparseCheckout": [],
             "type": "github"
         },

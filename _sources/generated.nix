@@ -17,7 +17,7 @@
       deepClone = false;
       leaveDotGit = true;
       sparseCheckout = [ ];
-      sha256 = "sha256-4cNUDiVdlbzk2ESGG9M46SDvZBWaBeqdVOxA3nuda7M=";
+      sha256 = "sha256-ZmX0cSFqeVj6Wa1Qq9L36iHTXqjOUaGFnVZ0sAUPB4c=";
     };
   };
   mpv-config = {
@@ -43,7 +43,7 @@
       deepClone = false;
       leaveDotGit = true;
       sparseCheckout = [ ];
-      sha256 = "sha256-h+U1ws7d55o4PcnVpQnOcXMF4rYlcZImhTZf1cE9Q/g=";
+      sha256 = "sha256-F3INjLR6mZfKalhHT2FmQ24N2iuLm48YruvFRfxYbr8=";
     };
   };
   nvidia-patch = {
