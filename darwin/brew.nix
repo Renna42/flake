@@ -46,7 +46,7 @@ _: {
       "dbeaver-community"
       "discord"
       "element"
-      "firefox"
+      "firefox@developer-edition"
       "font-harmonyos-sans-sc"
       "font-maple-mono-normal-nl-nf-cn"
       "font-noto-sans"

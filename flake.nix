@@ -82,7 +82,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     firefox-addons = {
-      url = "github:xddxdd/firefox-addons-nix";
+      url = "github:petrkozorezov/firefox-addons-nix";
       inputs.flake-utils.follows = "flake-utils";
       inputs.nixpkgs.follows = "nixpkgs";
     };

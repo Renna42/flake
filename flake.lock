@@ -270,15 +270,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1780114044,
-        "narHash": "sha256-wa7jPT74epf10dHEgSaDfoR/NKlr757uRAw9HoIRFNA=",
-        "owner": "xddxdd",
+        "lastModified": 1797417066,
+        "narHash": "sha256-grTuyXpEOSBl+iF2m8vluEMhq+h7OUhPHFbm+uIPXo0=",
+        "owner": "petrkozorezov",
         "repo": "firefox-addons-nix",
-        "rev": "782e8f3fe64eb9d9f59052470043d2c269529964",
+        "rev": "c83c1996a596bf6880b1d480409033450977b26f",
         "type": "github"
       },
       "original": {
-        "owner": "xddxdd",
+        "owner": "petrkozorezov",
         "repo": "firefox-addons-nix",
         "type": "github"
       }

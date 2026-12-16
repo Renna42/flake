@@ -24,17 +24,6 @@ in {
   firefox-addons =
     prev.firefox-addons
     // {
-      redirectnixwiki = mkFirefoxAddon rec {
-        pname = "RedirectNixWiki";
-        version = "1.0";
-        addonId = "redirect-nix-wiki@undesided.me";
-        src = final.fetchurl {
-          url = "https://addons.mozilla.org/firefox/downloads/file/4373121/redirectnixwiki-${version}.xpi";
-          hash = "sha256-ygnfXIv5bW7TTuh1PezvGICZq3fCSQ+G7hclRSNv0D8=";
-        };
-        license = final.lib.licenses.mit;
-      };
-
       widevineproxy2 = mkFirefoxAddon rec {
         pname = "WidevineProxy2";
         version = "1.2.7";
@@ -60,11 +49,11 @@ in {
       # only a placeholder
       sponsorskippernet = mkFirefoxAddon rec {
         pname = "sponsorskippernet-extension";
-        version = "1.4.1";
+        version = "1.5.0";
         addonId = "sponsorskippernet@std-microblock.github.io";
         src = final.fetchurl {
           url = "https://github.com/std-microblock/SponsorSkipperNet/releases/download/v${version}/sponsorskippernet-firefox-${version}.xpi";
-          hash = "sha256-qN9twfamLrtb5cMu1qTm0tLOm7ybldp4siRQ/ebacdE=";
+          hash = "sha256-RBSI07Jqle/6dftyCynYgQVXLhFvYSmxO1FoDbdIOOs=";
         };
         license = final.lib.licenses.mit;
       };

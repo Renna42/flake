@@ -12,7 +12,7 @@ in {
     enable = true;
     package =
       if pkgs.stdenv.hostPlatform.isLinux
-      then unstablePkgs.firefox
+      then unstablePkgs.firefox-devedition
       else null;
     languagePacks =
       if pkgs.stdenv.hostPlatform.isLinux
@@ -21,6 +21,7 @@ in {
         "en-US"
       ]
       else [];
+    darwinDefaultsId = "org.mozilla.firefoxdeveloperedition";
     betterfox = {
       enable = true;
       profiles.${profileName}.settings = {
@@ -157,6 +158,7 @@ in {
         "svg.context-properties.content.enabled" = true;
         "widget.dmabuf.force-enabled" = true;
         "widget.use-xdg-desktop-portal.file-picker" = 1;
+        "xpinstall.signatures.required" = false;
         # keep-sorted end
       };
     };
