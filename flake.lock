@@ -656,11 +656,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797064500,
-        "narHash": "sha256-JiT2Gb0F5Um5V0qAR3yVCrYZK512uT4PNb5g+fzxKJY=",
+        "lastModified": 1797154192,
+        "narHash": "sha256-dN5LiNGdfaDUsMQU2rtCfeFjk+IzMQH6vV1+MXhtCU4=",
         "owner": "kaylorben",
         "repo": "nixcord",
-        "rev": "27932c7dce3c430b20fe6c7f9519dff243b9b117",
+        "rev": "b5482f40dba334d27acd7810b60d0f5276095a99",
         "type": "github"
       },
       "original": {
