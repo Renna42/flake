@@ -270,6 +270,8 @@
       export NIX_CONFIG="extra-access-tokens = github.com=$GITHUB_TOKEN"
       # for nvchecker
       export NVCHECKER_GITHUB_TOKEN="$GITHUB_TOKEN"
+      # for homebrew
+      HOMEBREW_GITHUB_API_TOKEN="$GITHUB_TOKEN"
 
       export PAGER="moor"
 
