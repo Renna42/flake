@@ -271,7 +271,7 @@
       # for nvchecker
       export NVCHECKER_GITHUB_TOKEN="$GITHUB_TOKEN"
       # for homebrew
-      HOMEBREW_GITHUB_API_TOKEN="$GITHUB_TOKEN"
+      export HOMEBREW_GITHUB_API_TOKEN="$GITHUB_TOKEN"
 
       export PAGER="moor"
 
