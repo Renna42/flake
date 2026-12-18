@@ -49,11 +49,11 @@ in {
       # only a placeholder
       sponsorskippernet = mkFirefoxAddon rec {
         pname = "sponsorskippernet-extension";
-        version = "1.5.0";
+        version = "1.6.0";
         addonId = "sponsorskippernet@std-microblock.github.io";
         src = final.fetchurl {
           url = "https://github.com/std-microblock/SponsorSkipperNet/releases/download/v${version}/sponsorskippernet-firefox-${version}.xpi";
-          hash = "sha256-RBSI07Jqle/6dftyCynYgQVXLhFvYSmxO1FoDbdIOOs=";
+          hash = "sha256-CgtXK9bNxhT6NN86/qTxt2tgV1k0jTmRXhYuLDsi7lM=";
         };
         license = final.lib.licenses.mit;
       };
