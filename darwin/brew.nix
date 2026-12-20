@@ -14,13 +14,14 @@ _: {
       # keep-sorted start case=no
       APTV = 1630403500;
       ESTKme = 6738199509;
-      Infuse = 1136220934;
       Mactracker = 430255202;
       NepTunes = 1006739057;
       QQ = 451108668;
+      TestFlight = 899247664;
       WeChat = 836500024;
       Xcode = 497799835;
       # keep-sorted end
+      # Infuse = 1136220934; # Installing from TestFlight
     };
 
     taps = [
