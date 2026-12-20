@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   pkgs,
   unstablePkgs,
   ...
@@ -29,6 +30,7 @@ in {
           enable = true;
           # Required by AdNauseam
           tracking-protection."browser.contentblocking.category".value = "standard";
+          disk-avoidance."browser.cache.disk.enable".value = true;
         };
 
         peskyfox.enable = true;
@@ -140,7 +142,6 @@ in {
         "extensions.ml.enabled" = false;
         "extensions.update.autoUpdateDefault" = false;
         "extensions.update.enabled" = false;
-        "extensions.webextensions.ExtensionStorageIDB.enabled" = false; # Make home-manager extension config work
         "gfx.wayland.hdr" = false; # FIXME: causes crashes
         "gfx.wayland.hdr.force-enabled" = false; # FIXME: causes crashes
         "gfx.webrender.all" = true;
@@ -193,7 +194,9 @@ in {
           vineless
           # keep-sorted end
         ];
-        force = true;
+        settings = {
+          "FirefoxColor@mozilla.com".force = lib.mkForce true;
+        };
       };
 
       search = {
