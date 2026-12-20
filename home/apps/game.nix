@@ -6,9 +6,9 @@
   home.packages = with unstablePkgs; [
     # keep-sorted start
     adwsteamgtk
+    eden
     osu-lazer-bin
     prismlauncher
-    ryubing
     # keep-sorted end
   ];
 
