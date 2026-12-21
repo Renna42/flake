@@ -350,6 +350,7 @@
   programs.nix-index = {
     enable = true;
     enableFishIntegration = true;
+    symlinkToCacheHome = true;
   };
 
   programs.lsd = {
