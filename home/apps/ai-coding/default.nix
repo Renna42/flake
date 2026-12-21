@@ -92,7 +92,7 @@ in {
 
       tui = {
         show_tooltips = false;
-        theme = "catppuccin-macchiato";
+        theme = "catppuccin-${config.catppuccin.flavor}";
       };
     };
   };

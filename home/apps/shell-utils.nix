@@ -372,6 +372,8 @@
   programs.vivid = {
     enable = true;
     enableFishIntegration = true;
+    colorMode = "24-bit";
+    activeTheme = lib.mkForce "catppuccin-${config.catppuccin.flavor}";
   };
 
   programs.bat.enable = true;
