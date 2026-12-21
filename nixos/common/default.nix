@@ -6,5 +6,6 @@ _: {
     ./nix.nix
     ./binary-compat.nix
     ./do-not-track.nix
+    ./mirrors.nix
   ];
 }

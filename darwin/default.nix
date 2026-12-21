@@ -5,6 +5,7 @@ _: {
     ./brew.nix
     ./proxy.nix
     ./do-not-track.nix
+    ./mirrors.nix
 
     ./renna.nix
   ];
