@@ -13,7 +13,7 @@ in {
     enable = true;
     package =
       if pkgs.stdenv.hostPlatform.isLinux
-      then unstablePkgs.firefox-devedition
+      then unstablePkgs.firefox
       else null;
     languagePacks =
       if pkgs.stdenv.hostPlatform.isLinux
@@ -185,7 +185,6 @@ in {
           redirector
           return-youtube-dislikes
           sponsorblock
-          sponsorskippernet
           steam-database
           tampermonkey
           tweaks-for-youtube
