@@ -23,6 +23,7 @@
       ../../home/apps/mpv
       ../../home/apps/obs-studio
       ../../home/apps/obsidian
+      ../../home/apps/qq
       ../../home/apps/rime
       ../../home/apps/syncthing
       ../../home/apps/vscodium
@@ -67,7 +68,6 @@
               # keep-sorted start case=no
               nur-xddxdd.wechat-uos-sandboxed
               podman-desktop
-              qq
               splayer-next
               typora
               # keep-sorted end

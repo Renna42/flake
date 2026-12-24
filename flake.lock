@@ -489,6 +489,26 @@
         "type": "github"
       }
     },
+    "linuxqq-wayland-fix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798122676,
+        "narHash": "sha256-lF2I4O5ydqbqMuEE9nJOMhX74L9tmzEcMR4dYzPh2WI=",
+        "owner": "SHORiN-KiWATA",
+        "repo": "linuxqq-wayland-fix",
+        "rev": "ed7909f85c39e79ba6643565de7c62bb042cf3d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SHORiN-KiWATA",
+        "repo": "linuxqq-wayland-fix",
+        "type": "github"
+      }
+    },
     "musnix": {
       "inputs": {
         "nixpkgs": [
@@ -730,7 +750,7 @@
           "flake-parts"
         ],
         "nixpkgs": [
-          "nixpkgs-unstable"
+          "nixpkgs"
         ]
       },
       "locked": {
@@ -765,7 +785,7 @@
           "nixfmt-rs"
         ],
         "nixpkgs": [
-          "nixpkgs-unstable"
+          "nixpkgs"
         ],
         "pre-commit-hooks-nix": [
           "git-hooks-nix"
@@ -808,6 +828,7 @@
         "gitignore-nix": "gitignore-nix",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "linuxqq-wayland-fix": "linuxqq-wayland-fix",
         "musnix": "musnix",
         "nix-alien": "nix-alien",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
