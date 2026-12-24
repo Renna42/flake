@@ -331,6 +331,7 @@
       paranoia = 1;
       severity_overrides = {
         # keep-sorted start
+        analysis_incomplete = "INFO";
         curl_pipe_shell = "INFO";
         mass_file_deletion = "MEDIUM";
         pipe_to_interpreter = "INFO";
