@@ -15,7 +15,6 @@
       ../../home/apps/develop/nodejs.nix
       ../../home/apps/develop/python.nix
       ../../home/apps/discord
-      ../../home/apps/easyeffects
       ../../home/apps/element
       ../../home/apps/fcitx5
       ../../home/apps/firefox
