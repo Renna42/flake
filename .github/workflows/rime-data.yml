@@ -38,13 +38,15 @@ jobs:
           key: rime-data-${{ steps.nix-hash.outputs.hash }}
 
       - name: Build rime-data
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         run: nix build .#rime-data
 
       - name: Package rime-data
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         run: 7z a -r rime-data.zip ./result/share/rime-data/*
 
       - name: Publish Release
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: rime-data
