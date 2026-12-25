@@ -5,14 +5,14 @@
   cmake,
 }:
 stdenv.mkDerivation (finalAttrs: {
-  pname = "justonecacophony";
-  version = "1.3.4";
+  pname = "dekophony";
+  version = "2.1.0";
 
   src = fetchFromGitHub {
     owner = "TheM14";
-    repo = "JustOneCacophony";
+    repo = "Dekophony";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-nW7E9UftEvcE3ihfFYgaCgUn8yaRTzrufS8HYHTyfp8=";
+    hash = "sha256-OGyGUfaXRtO4+MeIj3sBX6107j0pF9TK4XLb3nFQkK8=";
   };
 
   nativeBuildInputs = [
@@ -24,8 +24,8 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   meta = {
-    description = "An experimental/test implementation of E-AC-3 JOC";
-    homepage = "https://github.com/TheM14/JustOneCacophony";
+    description = "An open-source, modular framework for object-based audio processing";
+    homepage = "https://github.com/TheM14/Dekophony";
     license = lib.licenses.mit;
     platforms = lib.platforms.all;
   };

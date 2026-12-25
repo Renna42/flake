@@ -14,10 +14,10 @@
       lame
       libwebp
       loudgain
+      renna.dekophony
       renna.ffmpeg-renna-full
       renna.harletty-bridge
       renna.ilass
-      renna.justonecacophony
       renna.lapse-silero
       renna.orender
       rsgain

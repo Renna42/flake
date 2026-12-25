@@ -11,6 +11,7 @@ lib.makeScope newScope (
       # keep-sorted start block=yes
       aegisub-arch1t3cht = callPackage ./aegisub-arch1t3cht.nix {};
       catppuccin-obsidian = callPackage ./catppuccin-obsidian.nix {};
+      dekophony = callPackage ./dekophony.nix {};
       discscape = callPackage ./discscape.nix {};
       ffmpeg-renna = callPackage ./ffmpeg-renna.nix {
         ffmpegVariant = "small";
@@ -25,7 +26,6 @@ lib.makeScope newScope (
       gen-rdk = callPackage ./gen-rdk {};
       harletty-bridge = callPackage ./harletty-bridge.nix {};
       ilass = callPackage ./ilass.nix {};
-      justonecacophony = callPackage ./justonecacophony.nix {};
       lapse = callPackage ./lapse.nix {};
       lapse-silero = callPackage ./lapse.nix {
         withSilero = true;
