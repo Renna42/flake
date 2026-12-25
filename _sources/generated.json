@@ -22,7 +22,7 @@
     },
     "mpv-config": {
         "cargoLock": null,
-        "date": "2026-11-14",
+        "date": "2026-12-24",
         "extract": null,
         "name": "mpv-config",
         "passthru": null,
@@ -34,12 +34,12 @@
             "name": null,
             "owner": "dyphire",
             "repo": "mpv-config",
-            "rev": "89490fdc84c42d79da3e9430f8a99bd244fd46d5",
-            "sha256": "sha256-CUF6/imLhOBBCUKZ+2ViU4YHa8F9675URN9P8HLW7Io=",
+            "rev": "bd712c9e1db0f0489e0ae5fd6f148b6a8d3a0719",
+            "sha256": "sha256-T87VAB9DQ7i9qVJQ7aE3xvXNamf7ttZYLFQI1/7Pc6Q=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "89490fdc84c42d79da3e9430f8a99bd244fd46d5"
+        "version": "bd712c9e1db0f0489e0ae5fd6f148b6a8d3a0719"
     },
     "mpv-fork": {
         "cargoLock": null,
@@ -64,7 +64,7 @@
     },
     "nvidia-patch": {
         "cargoLock": null,
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "extract": null,
         "name": "nvidia-patch",
         "passthru": null,
@@ -76,16 +76,16 @@
             "name": null,
             "owner": "keylase",
             "repo": "nvidia-patch",
-            "rev": "7cff7e2aace504f46fa088cd5ee02889350494fb",
-            "sha256": "sha256-CuZF4n1kTp/UAgdD5COv/dTvcr04GlMTR2ABjPdlzEw=",
+            "rev": "e7ecf274935d67fbe3d7acbf507af23e2cb45a25",
+            "sha256": "sha256-GjBBEuQYq3yruAm0S+q4zel1bLLg7ubp32NFXUaBN0A=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "7cff7e2aace504f46fa088cd5ee02889350494fb"
+        "version": "e7ecf274935d67fbe3d7acbf507af23e2cb45a25"
     },
     "oh-my-rime": {
         "cargoLock": null,
-        "date": "2026-12-16",
+        "date": "2026-12-22",
         "extract": null,
         "name": "oh-my-rime",
         "passthru": null,
@@ -97,12 +97,12 @@
             "name": null,
             "owner": "Mintimate",
             "repo": "oh-my-rime",
-            "rev": "d5ebeef134b4fb7307e2b50837ef26995e9a5125",
-            "sha256": "sha256-90WGrr16WthxpOcuNw0plcfXb9nS3uvaNuiKeU5fXlo=",
+            "rev": "fe3ec663d9f97b5bb8dc051753c951e31f0b545f",
+            "sha256": "sha256-C/mDs2AoboOUvDJNgsRJt1yClAKb6autssg6Ov4hkmM=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "d5ebeef134b4fb7307e2b50837ef26995e9a5125"
+        "version": "fe3ec663d9f97b5bb8dc051753c951e31f0b545f"
     },
     "rime-custom-pinyin-dictionary": {
         "cargoLock": null,

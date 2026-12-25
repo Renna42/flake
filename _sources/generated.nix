@@ -22,15 +22,15 @@
   };
   mpv-config = {
     pname = "mpv-config";
-    version = "89490fdc84c42d79da3e9430f8a99bd244fd46d5";
+    version = "bd712c9e1db0f0489e0ae5fd6f148b6a8d3a0719";
     src = fetchFromGitHub {
       owner = "dyphire";
       repo = "mpv-config";
-      rev = "89490fdc84c42d79da3e9430f8a99bd244fd46d5";
+      rev = "bd712c9e1db0f0489e0ae5fd6f148b6a8d3a0719";
       fetchSubmodules = false;
-      sha256 = "sha256-CUF6/imLhOBBCUKZ+2ViU4YHa8F9675URN9P8HLW7Io=";
+      sha256 = "sha256-T87VAB9DQ7i9qVJQ7aE3xvXNamf7ttZYLFQI1/7Pc6Q=";
     };
-    date = "2026-11-14";
+    date = "2026-12-24";
   };
   mpv-fork = {
     pname = "mpv-fork";
@@ -48,27 +48,27 @@
   };
   nvidia-patch = {
     pname = "nvidia-patch";
-    version = "7cff7e2aace504f46fa088cd5ee02889350494fb";
+    version = "e7ecf274935d67fbe3d7acbf507af23e2cb45a25";
     src = fetchFromGitHub {
       owner = "keylase";
       repo = "nvidia-patch";
-      rev = "7cff7e2aace504f46fa088cd5ee02889350494fb";
+      rev = "e7ecf274935d67fbe3d7acbf507af23e2cb45a25";
       fetchSubmodules = false;
-      sha256 = "sha256-CuZF4n1kTp/UAgdD5COv/dTvcr04GlMTR2ABjPdlzEw=";
+      sha256 = "sha256-GjBBEuQYq3yruAm0S+q4zel1bLLg7ubp32NFXUaBN0A=";
     };
-    date = "2026-11-27";
+    date = "2026-12-21";
   };
   oh-my-rime = {
     pname = "oh-my-rime";
-    version = "d5ebeef134b4fb7307e2b50837ef26995e9a5125";
+    version = "fe3ec663d9f97b5bb8dc051753c951e31f0b545f";
     src = fetchFromGitHub {
       owner = "Mintimate";
       repo = "oh-my-rime";
-      rev = "d5ebeef134b4fb7307e2b50837ef26995e9a5125";
+      rev = "fe3ec663d9f97b5bb8dc051753c951e31f0b545f";
       fetchSubmodules = false;
-      sha256 = "sha256-90WGrr16WthxpOcuNw0plcfXb9nS3uvaNuiKeU5fXlo=";
+      sha256 = "sha256-C/mDs2AoboOUvDJNgsRJt1yClAKb6autssg6Ov4hkmM=";
     };
-    date = "2026-12-16";
+    date = "2026-12-22";
   };
   rime-custom-pinyin-dictionary = {
     pname = "rime-custom-pinyin-dictionary";
