@@ -40,8 +40,17 @@ jobs:
           branch: "update/nvfetcher"
           delete-branch: true
 
-      - name: Enable auto-merge
+      - name: Enable auto-merge or merge immediately
         if: steps.cpr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge --auto --rebase "${{ steps.cpr.outputs.pull-request-number }}"
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+        run: |
+          STATUS=$(gh pr view "$PR_NUMBER" --json mergeStateStatus --jq '.mergeStateStatus')
+          echo "PR #$PR_NUMBER mergeStateStatus: $STATUS"
+
+          if [ "$STATUS" = "CLEAN" ]; then
+            gh pr merge --rebase "$PR_NUMBER"
+          else
+            gh pr merge --auto --rebase "$PR_NUMBER"
+          fi
