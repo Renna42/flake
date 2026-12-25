@@ -3,41 +3,48 @@
   fetchFromGitHub,
   rustPlatform,
   orender,
+  nix-update-script,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "harletty-bridge";
-  version = "0.9.0";
+  version = "0.10.0";
 
   outputs = [
     "out"
     "lib"
   ];
 
-  srcs = [
-    (fetchFromGitHub {
-      name = finalAttrs.pname;
-      owner = "harletty";
-      repo = "harletty-bridge";
-      tag = "v${finalAttrs.version}";
-      hash = "sha256-bAA7CEM73TXyjTDMwvm6aUKsdHTQCLsDYF984eGN4fY=";
-    })
-    orender.src
-  ];
+  src = fetchFromGitHub {
+    name = finalAttrs.pname;
+    owner = "harletty";
+    repo = "harletty-bridge";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-rVzhHAJKBvT4PoF8kDm4ka/XIMZGIXshL4rDOQ1Q3Fk=";
+  };
 
   sourceRoot = finalAttrs.pname;
 
   postUnpack = ''
-    mv "${orender.src.name}" Omniphony
+    ln -s "${orender.src}" Omniphony
   '';
 
-  cargoHash = "sha256-V5ha4nxkDF5torSjyL4WZ04WzeURkBSKJ7DhoVDcGDo=";
+  cargoHash = "sha256-l5nubW6uZsAU93+2gwWa/95mq3+rSqNr0jlrdvNb9bM=";
 
   env.VERGEN_GIT_DESCRIBE = finalAttrs.version;
 
   postInstall = ''
-    mkdir -p "$lib"
-    mv "$out/lib" "$lib/"
+    if [ -d "$out/lib" ]; then
+      mkdir -p "$lib"
+      mv "$out/lib" "$lib/"
+    fi
   '';
+
+  passthru.updateScript = nix-update-script {
+    extraArgs = [
+      "--version-regex"
+      "^v([0-9]+\\.[0-9]+\\.[0-9]+)$"
+    ];
+  };
 
   meta = {
     description = "Dolby TrueHD / E-AC-3 (Atmos) decoder bridge plugin for the Omniphony renderer";
