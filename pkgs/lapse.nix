@@ -22,13 +22,13 @@
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "lapse" + lib.optionalString withSilero "-silero";
-    version = "2.6.0";
+    version = "2.6.1";
 
     src = fetchFromGitHub {
       owner = "Schwponaco-org";
       repo = "lapse";
       rev = "v${finalAttrs.version}";
-      hash = "sha256-ThlfajDV1p1013RQfPZUFmdvCi6SflfD06sGnujlbK8=";
+      hash = "sha256-Pqvu/KwQtgE6TzJ3RyvpXwlAzkutfrXkX+5dcew/Ffs=";
     };
 
     nativeBuildInputs = [
