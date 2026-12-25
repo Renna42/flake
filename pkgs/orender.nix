@@ -9,7 +9,7 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "orender";
-  version = "0.7.0";
+  version = "0.8.0";
 
   outputs = [
     "out"
@@ -21,13 +21,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "mgth";
     repo = "Omniphony";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-kBE1EY34RhNI2ATo/sj81oWZZn6L63S/Zqz1SycUVOE=";
+    hash = "sha256-wVFArzFkhOXa2cAeHZEDcF6svayIaPaRpDOgSRVi7Os=";
   };
 
   cargoRoot = "omniphony-renderer";
   buildAndTestSubdir = "omniphony-renderer";
 
-  cargoHash = "sha256-gHKIh6dcj1RMS9s1Ni29b8tkPTEMebODppdJsxoEAKo=";
+  cargoHash = "sha256-bnJEZSqRQf9KfyuiDaVl7HIK/RlNX9WAXFCn8BjfYoU=";
 
   cargoBuildFlags = [
     "-p"
