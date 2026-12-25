@@ -1,4 +1,5 @@
 name: Build rime-data
+
 on:
   workflow_dispatch:
   push:
@@ -7,6 +8,9 @@ on:
       - "_sources/generated.json"
       - "pkgs/oh-my-rime.nix"
       - "pkgs/rime-*"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -37,8 +41,21 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: nix build .#rime-data
 
-      - uses: actions/upload-artifact@v7
-        if: steps.cache.outputs.cache-hit != 'true'
-        with:
-          name: rime-data-${{ steps.nix-hash.outputs.hash }}
-          path: result/share/rime-data/
+      - name: Package rime-data
+        run: 7z a -r rime-data.zip ./result/share/rime-data/*
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: rime-data
+          HASH: ${{ steps.nix-hash.outputs.hash }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" rime-data.zip --clobber
+            gh release edit "$TAG" --notes "Latest build: \`$HASH\`"
+          else
+            gh release create "$TAG" rime-data.zip \
+              --title "rime-data" \
+              --notes "Latest build: \`$HASH\`" \
+              --latest=false
+          fi
