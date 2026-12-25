@@ -13,6 +13,7 @@
       (binwalk.override {
         enableUnfree = true;
       })
+      dtc
     ]
     ++ (lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [
       detect-it-easy
