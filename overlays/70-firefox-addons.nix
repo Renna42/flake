@@ -46,7 +46,6 @@ in {
         license = final.lib.licenses.gpl3Plus;
       };
 
-      # only a placeholder
       sponsorskippernet = mkFirefoxAddon rec {
         pname = "sponsorskippernet-extension";
         version = "1.6.0";

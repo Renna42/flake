@@ -50,7 +50,7 @@ _: {
         "discord"
         "element"
         "etcher"
-        "firefox@developer-edition"
+        "firefox"
         "font-harmonyos-sans-sc"
         "font-maple-mono-normal-nl-nf-cn"
         "font-noto-sans"
