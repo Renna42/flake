@@ -7,7 +7,7 @@
   mpvConfig = pkgs.sources.mpv-config.src;
   mpvFork = pkgs.sources.mpv-fork.src;
 
-  ffmpeg = pkgs.renna.ffmpeg-renna;
+  ffmpeg = pkgs.withKache "ffmpeg-renna" pkgs.renna.ffmpeg-renna;
 in {
   programs.mpv = {
     enable = true;

@@ -1,44 +1,74 @@
 {
-  inputs,
   config,
   lib,
   pkgs,
   ...
 }: let
   myKernelPackageFor = kernel: let
-    # ccacheKernelStdenv = let
-    #   newStdenv = pkgs.overrideCC kernel.stdenv (pkgs.ccacheWrapper.override {
-    #     inherit (kernel.stdenv) cc;
-    #   });
-    #   mkCCachePlatform = platform:
-    #     platform
-    #     // {
-    #       linux-kernel =
-    #         platform.linux-kernel
-    #         // {
-    #           makeFlags =
-    #             (platform.linux-kernel.makeFlags or [])
-    #             ++ [
-    #               "CC=${lib.getExe' newStdenv.cc "cc"}"
-    #               "HOSTCC=${lib.getExe' newStdenv.cc "cc"}"
-    #               "HOSTCXX=${lib.getExe' newStdenv.cc "c"}++"
-    #             ];
-    #         };
-    #     };
-    # in
-    #   newStdenv.override {
-    #     hostPlatform = mkCCachePlatform newStdenv.hostPlatform;
-    #     buildPlatform = mkCCachePlatform newStdenv.buildPlatform;
-    #   };
-    # ccacheKernel = kernel.override {
-    #   stdenv = ccacheKernelStdenv;
-    #   buildPackages =
-    #     pkgs.buildPackages
-    #     // {
-    #       stdenv = ccacheKernelStdenv;
-    #     };
-    # };
-    kernelPackages = pkgs.linuxKernel.packagesFor kernel;
+    kacheKernelStdenv = let
+      newStdenv = pkgs.overrideCC kernel.stdenv (pkgs.kacheWrapper.override {
+        inherit (kernel.stdenv) cc;
+      });
+      mkKachePlatform = platform:
+        platform
+        // {
+          linux-kernel =
+            platform.linux-kernel
+            // {
+              makeFlags =
+                (platform.linux-kernel.makeFlags or [])
+                ++ [
+                  "CC=${lib.getExe' newStdenv.cc "cc"}"
+                  "HOSTCC=${lib.getExe' newStdenv.cc "cc"}"
+                  "HOSTCXX=${lib.getExe' newStdenv.cc "c++"}"
+                ];
+            };
+        };
+    in
+      newStdenv.override {
+        hostPlatform = mkKachePlatform newStdenv.hostPlatform;
+        buildPlatform = mkKachePlatform newStdenv.buildPlatform;
+      };
+    kacheKernel = kernel.override {
+      stdenv = kacheKernelStdenv;
+    };
+
+    kernelPackages =
+      pkgs.linuxKernel.packagesFor
+      (
+        if config.renna.kache.enable
+        then kacheKernel
+        else kernel
+      );
+
+    llvmOverride = kernelPackages_:
+      kernelPackages_.extend (
+        _final: prev:
+          lib.mapAttrs (
+            n: v:
+              if
+                builtins.elem "LLVM=1" kernelPackages_.kernel.commonMakeFlags
+                && !(builtins.elem n ["kernel"])
+                && lib.isDerivation v
+                && ((v.overrideAttrs or null) != null)
+              then
+                v.overrideAttrs (old: {
+                  postPatch =
+                    (
+                      if (old.postPatch or null) == null
+                      then ""
+                      else old.postPatch
+                    )
+                    + ''
+                      if [ -f Makefile ]; then
+                        substituteInPlace Makefile --replace "gcc" "cc"
+                      fi
+                    '';
+                })
+              else v
+          )
+          prev
+      );
 
     nvidiaOverride = let
       patch = p: let
@@ -79,14 +109,6 @@
           passthru =
             old.passthru
             // {
-              open = old.passthru.open.overrideAttrs (old: {
-                patches =
-                  (old.patches or [])
-                  ++ [
-                    # https://github.com/Red-Flake/red-flake-nix/commit/18fefe296db099b77e2b4d6be9d2b8e45546bc48
-                    ../../patches/nvidia-open-gpio-device-const.patch
-                  ];
-              });
               settings = old.passthru.settings.overrideAttrs (old: {
                 buildInputs = (old.buildInputs or []) ++ (with pkgs; [llvmPackages.libunwind]);
               });
@@ -95,12 +117,6 @@
               });
             };
         });
-
-      # Helper to wrap mkDriver so it outputs a patched derivation when called
-      patchIfDerivation = v:
-        if lib.isDerivation v
-        then patch v
-        else v;
     in
       kernelPackages_:
         kernelPackages_.extend (
@@ -114,38 +130,21 @@
               prev)
             // {
               nvidiaPackages =
-                (lib.mapAttrs (n: patchIfDerivation) prev.nvidiaPackages)
-                // {
-                  mkDriver = args: patch (prev.nvidiaPackages.mkDriver args);
-                };
+                lib.mapAttrs (
+                  _n: v:
+                    if lib.isDerivation v
+                    then patch v
+                    else v
+                )
+                prev.nvidiaPackages;
             }
         );
-
-    ddcciOverride = kernelPackages_:
-      kernelPackages_.extend (
-        _final: prev: {
-          ddcci-driver = prev.ddcci-driver.overrideAttrs (oldAttrs: {
-            patches =
-              [
-                (pkgs.fetchpatch {
-                  name = "Use-sysfs_emit-and-field-width-specifier.patch";
-                  url = "https://gitlab.com/liquidnya/ddcci-driver-linux/-/commit/9510aa4aebf32678884f55ae251e54012a354ed1.patch";
-                  hash = "sha256-s12ers7nPFaHOB+8/S8t3dtdoR6slukkfNPdghgftNs=";
-                })
-              ]
-              ++ (oldAttrs.patches or []);
-          });
-        }
-      );
-
-    helpers = pkgs.callPackage "${inputs.nix-cachyos-kernel.outPath}/helpers.nix" {};
   in
     lib.foldr (a: a)
     kernelPackages
     [
-      helpers.kernelModuleLLVMOverride
+      llvmOverride
       nvidiaOverride
-      ddcciOverride
     ];
 in {
   options = {
