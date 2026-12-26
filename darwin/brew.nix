@@ -1,4 +1,4 @@
-_: {
+{config, ...}: {
   homebrew = let
     fromTap = tap: map (pkg: "${tap}/${pkg}");
   in {
@@ -110,4 +110,11 @@ _: {
         # keep-sorted end
       ];
   };
+
+  system.activationScripts.postActivation.text = ''
+    if [ -x /opt/homebrew/bin/brew ]; then
+      sudo -H -u ${config.system.primaryUser} /usr/bin/env HOMEBREW_NO_AUTO_UPDATE=1 \
+        /opt/homebrew/bin/brew install-bundler-gems --groups=style
+    fi
+  '';
 }
