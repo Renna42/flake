@@ -362,11 +362,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797063132,
-        "narHash": "sha256-iKgwWKwUg63ozWU75pes8dsAhBpqYFsVi58sJ76/EVc=",
+        "lastModified": 1797627406,
+        "narHash": "sha256-attZeFXZXj0Aw8ZLOB6mDPQlKVOTmzVbuzFu3QnXxCU=",
         "owner": "linyinfeng",
         "repo": "flat-flake",
-        "rev": "f6c32fb192a309204da2126f8fb62c8a849f02d8",
+        "rev": "7a1bed32aadb834fd07ac3889dd9406657138544",
         "type": "github"
       },
       "original": {
