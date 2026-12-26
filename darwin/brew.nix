@@ -63,6 +63,7 @@
         "foobar2000"
         "freecad"
         "google-chrome"
+        "google-drive"
         "gpg-suite"
         "handbrake-app"
         "iina"
