@@ -4,10 +4,8 @@
   fetchFromGitHub,
   fetchYarnDeps,
   yarnConfigHook,
-  yarnBuildHook,
-  nodejs-slim_20,
+  nodejs-slim,
   nix-update-script,
-  nodejs-slim ? nodejs-slim_20,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "obsidian-tasks";
@@ -16,25 +14,24 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "obsidian-tasks-group";
     repo = "obsidian-tasks";
-    rev = "${finalAttrs.version}";
+    rev = finalAttrs.version;
     hash = "sha256-8a5DMmMFyJzO5rsoOdNtUyyYl2W+FNKDdxPYi36RkQY=";
   };
 
   nativeBuildInputs = [
     yarnConfigHook
-    yarnBuildHook
     nodejs-slim
   ];
 
   offlineCache = fetchYarnDeps {
-    inherit (finalAttrs) src;
+    yarnLock = finalAttrs.src + "/yarn.lock";
     hash = "sha256-ILsUxpPxWwfnZgUZl/11t5wHnw7U24lJThGbX7TtlXg=";
   };
 
   buildPhase = ''
     runHook preBuild
 
-    yarn run build
+    yarn --offline --ignore-engines build
 
     runHook postBuild
   '';

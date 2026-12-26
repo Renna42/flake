@@ -9,12 +9,12 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "catppuccin-obsidian";
-  version = "0.4.52";
+  version = "2.0.4";
 
   src = fetchFromGitHub {
     owner = "catppuccin";
     repo = "obsidian";
-    tag = "${finalAttrs.version}";
+    tag = finalAttrs.version;
     hash = "sha256-9IwQsXFf63/R27xazFKzkVhPSgTnlYtNzb9uUY3WRa8=";
   };
 
