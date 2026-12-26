@@ -33,6 +33,7 @@
 
   home.packages = with pkgs; [
     renna.operasucks
+    renna.crossout
   ];
 
   # man.package default to null on darwin
