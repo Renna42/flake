@@ -699,11 +699,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796846744,
-        "narHash": "sha256-3LrEdBiC+zStugvHBi55ughyj7+JHACJQlbPiWbVoWw=",
+        "lastModified": 1797528152,
+        "narHash": "sha256-HWkh8T1KYEvj9qGUzZt7XreVhFKn0hBRNdR8lFqsvb8=",
         "owner": "Mic92",
         "repo": "nixfmt-rs",
-        "rev": "c97319fbcf7201b12ee84a7380bc4d5aa03635ca",
+        "rev": "88ab5b8852c5fc5d6077d14624e2aead55427cc9",
         "type": "github"
       },
       "original": {
