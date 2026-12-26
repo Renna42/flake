@@ -1,16 +1,19 @@
 {
   inputs,
   lib,
+  pkgs,
   overlays,
   ...
 }: let
   allowedUsers = [
-    "@admin"
+    (
+      if pkgs.stdenv.hostPlatform.isDarwin
+      then "@admin"
+      else "@wheel"
+    )
     "root"
   ];
 in {
-  imports = [inputs.angrr.darwinModules.angrr];
-
   services.angrr = {
     enable = true;
     period = "14d";
@@ -22,13 +25,19 @@ in {
       options = "--delete-older-than 7d";
     };
     optimise.automatic = true;
+    channel.enable = false;
+
     settings = {
       accept-flake-config = true;
       allowed-users = lib.mkForce allowedUsers;
       auto-optimise-store = true;
+      builders-use-substitutes = true;
       connect-timeout = 5;
       download-buffer-size = 1024 * 1024 * 1024;
-      experimental-features = lib.mkForce "nix-command flakes";
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       fallback = true;
       keep-going = true;
       keep-outputs = true;
@@ -38,13 +47,7 @@ in {
       trusted-users = allowedUsers;
       warn-dirty = false;
       use-xdg-base-directories = true;
-
-      # # Determinate Nix specific
-      # eval-cores = 0;
-      # lazy-trees = true;
     };
-
-    channel.enable = false; # remove nix-channel related tools & configs, we use flakes instead.
   };
 
   nixpkgs = {
@@ -53,7 +56,6 @@ in {
     config = {
       allowUnfree = true;
       android_sdk.accept_license = true;
-      permittedInsecurePackages = [];
     };
   };
 }

@@ -349,6 +349,7 @@
                   ./nixos/common
                   ./shared
                   # keep-sorted start
+                  inputs.angrr.nixosModules.angrr
                   inputs.disko.nixosModules.disko
                   inputs.home-manager.nixosModules.home-manager
                   inputs.nur-xddxdd.nixosModules.qemu-user-static-binfmt
@@ -387,9 +388,12 @@
                 modules = [
                   ./darwin
                   ./shared
+                  # keep-sorted start
+                  inputs.angrr.darwinModules.angrr
                   inputs.home-manager.darwinModules.home-manager
                   inputs.sops-nix.darwinModules.sops
                   inputs.stylix.darwinModules.stylix
+                  # keep-sorted end
                 ];
               }
           );
