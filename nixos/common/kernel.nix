@@ -146,6 +146,8 @@
       llvmOverride
       nvidiaOverride
     ];
+
+  isCachyOS = lib.hasInfix "cachyos" (config.renna.kernel.pname or "");
 in {
   options = {
     renna.kernel = lib.mkOption {
@@ -165,16 +167,23 @@ in {
           "-19"
           "-T0"
         ];
+        systemd.emergencyAccess = "$y$j9T$KHYs8lBhE5S.gupM7N/QE/$zurxi/XMT5n6aACZu9tz3RBLBQ6Ge/eCUwODOjRMqe0";
       };
       kernelPackages = myKernelPackageFor config.renna.kernel;
-      kernelParams = [
-        "cgroup_enable=memory"
-        "ibt=off"
-        "log_buf_len=1048576"
-        "nvme_core.default_ps_max_latency_us=2147483647"
-        "rcuupdate.rcu_cpu_stall_suppress=1"
-        "split_lock_detect=off"
-      ];
+      kernelParams =
+        [
+          "cgroup_enable=memory"
+          "ibt=off"
+          "log_buf_len=1048576"
+          "nvme_core.default_ps_max_latency_us=2147483647"
+          "rcuupdate.rcu_cpu_stall_suppress=1"
+          "split_lock_detect=off"
+          "swapaccount=1"
+        ]
+        ++ (lib.optionals (!config.networking.usePredictableInterfaceNames) ["net.ifnames=0"]);
+
+      kernelModules = lib.optionals isCachyOS ["ntsync"];
+
       kernel.sysctl = {
         # https://wiki.archlinux.org/title/Security#Kernel_hardening
         "kernel.dmesg_restrict" = 1;
@@ -201,10 +210,10 @@ in {
 
         # Increase netdev receive queue
         # May help prevent losing packets
-        "net.core.netdev_max_backlog" = "4096";
+        "net.core.netdev_max_backlog" = 4096;
 
         # Set size of file handles and inode cache
-        "fs.file-max" = "2097152";
+        "fs.file-max" = 2097152;
       };
       bcache.enable = false;
       swraid.enable = false;
@@ -215,6 +224,50 @@ in {
         "fat32"
         "xfs"
       ];
+
+      # Blacklist kernel modules vulnerable to Dirty Frag (CVE-2025-XXXX)
+      # https://github.com/V4bel/dirtyfrag
+      # Using extraModprobeConfig instead of blacklistedKernelModules to also
+      # override the install command, preventing accidental/manual loading.
+      extraModprobeConfig =
+        ''
+          blacklist esp4
+          install esp4 ${lib.getExe' pkgs.coreutils "true"}
+          blacklist esp6
+          install esp6 ${lib.getExe' pkgs.coreutils "true"}
+          blacklist rxrpc
+          install rxrpc ${lib.getExe' pkgs.coreutils "true"}
+          blacklist rds
+          install rds ${lib.getExe' pkgs.coreutils "true"}
+          blacklist rds_tcp
+          install rds_tcp ${lib.getExe' pkgs.coreutils "true"}
+        ''
+        # Disable algif_aead kernel module due to the "Copy-on-Write on Demand" vulnerability:
+        # https://copy.fail/
+        + lib.optionalString (!config.networking.networkmanager.enable) ''
+          blacklist algif_aead
+          install algif_aead ${lib.getExe' pkgs.coreutils "true"}
+        '';
+    };
+
+    services.udev.packages = [
+      (pkgs.writeTextFile {
+        name = "ntsync-udev-rules";
+        text = ''KERNEL=="ntsync", MODE="0660", TAG+="uaccess"'';
+        destination = "/etc/udev/rules.d/70-ntsync.rules";
+      })
+    ];
+
+    hardware.block = {
+      defaultScheduler =
+        if isCachyOS
+        then "adios"
+        else "mq-deadline";
+      defaultSchedulerRotational = "bfq";
+      scheduler."nvme[0-9]*" =
+        if isCachyOS
+        then "adios"
+        else "none";
     };
   };
 }

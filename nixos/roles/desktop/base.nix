@@ -39,14 +39,7 @@
 
   boot.consoleLogLevel = 3;
 
-  hardware = {
-    block = {
-      defaultScheduler = "mq-deadline";
-      defaultSchedulerRotational = "bfq";
-      scheduler."nvme[0-9]*" = "none";
-    };
-    enableRedistributableFirmware = true;
-  };
+  hardware.enableRedistributableFirmware = true;
 
   systemd = {
     settings.Manager = {
