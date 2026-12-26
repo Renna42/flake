@@ -30,5 +30,7 @@
         + "/catppuccin-${config.catppuccin.flavor}";
       recursive = true;
     };
+
+    ".idapro/libpython3.dylib".source = "${pkgs.python3}/lib/libpython${pkgs.python3.pythonVersion}.dylib";
   };
 }
