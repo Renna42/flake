@@ -196,7 +196,6 @@
     self,
     nixpkgs,
     flake-parts,
-    flake-utils,
     ...
   } @ inputs: let
     assetsPath = ./assets;
@@ -267,19 +266,18 @@
           system,
           ...
         }: let
-          # rename `self.legacyPackages.*.packages` -> `self.legacyPackages.*.packages'`
-          # `self.legacyPackages.*.packages` collides with `self.packages` in nix cli
-          adjustLegacyPackages = pkgs:
-            lib.attrsets.removeAttrs pkgs ["packages"]
-            // {packages' = pkgs.packages;};
-
           pkgs' = import self.inputs.nixpkgs-unstable {
             inherit system overlays;
             config.allowUnfree = true;
           };
+
+          onlyDerivations = set:
+            lib.filterAttrs (_: v: lib.isDerivation v) set;
+
+          rennaPkgs = self.lib.makePackages pkgs' ./pkgs {};
         in {
-          legacyPackages = adjustLegacyPackages (self.lib.makePackages pkgs' ./pkgs {});
-          packages = flake-utils.lib.flattenTree self'.legacyPackages;
+          legacyPackages = onlyDerivations rennaPkgs;
+          packages = onlyDerivations rennaPkgs;
 
           overlayAttrs = {
             renna = lib.recurseIntoAttrs self'.legacyPackages;
