@@ -9,6 +9,10 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: auto-merge-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -46,11 +50,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
         run: |
-          STATUS=$(gh pr view "$PR_NUMBER" --json mergeStateStatus --jq '.mergeStateStatus')
-          echo "PR #$PR_NUMBER mergeStateStatus: $STATUS"
+          for i in 1 2 3; do
+            STATUS=$(gh pr view "$PR_NUMBER" --json mergeStateStatus --jq '.mergeStateStatus')
+            echo "Attempt $i — PR #$PR_NUMBER mergeStateStatus: $STATUS"
 
-          if [ "$STATUS" = "CLEAN" ]; then
-            gh pr merge --rebase "$PR_NUMBER"
-          else
-            gh pr merge --auto --rebase "$PR_NUMBER"
-          fi
+            if [ "$STATUS" = "CLEAN" ]; then
+              if gh pr merge --rebase "$PR_NUMBER"; then
+                exit 0
+              fi
+            else
+              if gh pr merge --auto --rebase "$PR_NUMBER"; then
+                exit 0
+              fi
+            fi
+
+            echo "Merge attempt $i failed; rebasing branch and retrying in 10s..."
+            gh pr update-branch "$PR_NUMBER" --rebase || true
+            sleep 10
+          done
+          exit 1
