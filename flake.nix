@@ -352,6 +352,7 @@
                 modules = [
                   ./configurations/${hostname}
                   ./nixos/common
+                  ./shared
                   # keep-sorted start
                   inputs.disko.nixosModules.disko
                   inputs.home-manager.nixosModules.home-manager
@@ -390,6 +391,7 @@
                   };
                 modules = [
                   ./darwin
+                  ./shared
                   inputs.home-manager.darwinModules.home-manager
                   inputs.sops-nix.darwinModules.sops
                   inputs.stylix.darwinModules.stylix
