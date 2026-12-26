@@ -5,13 +5,13 @@
 lib.makeScope newScope (
   self: let
     inherit (self) callPackage;
-    basePkgs = removeAttrs (lib.packagesFromDirectoryRecursive {
+
+    packages = removeAttrs (lib.packagesFromDirectoryRecursive {
       inherit callPackage;
       directory = ./.;
     }) ["default"];
-  in
-    basePkgs
-    // {
+
+    overrides = {
       ida-pro = let
         from = lib.concatStrings [
           "29f4481f796f9f66f2ff13cc4ab5b54f"
@@ -34,7 +34,7 @@ lib.makeScope newScope (
           "6c14897f9f597e11f44341f496d56861"
         ];
       in
-        basePkgs.ida-pro.override {
+        packages.ida-pro.override {
           hexPatches = [
             {
               inherit from to;
@@ -58,5 +58,7 @@ lib.makeScope newScope (
       lapse-silero = callPackage ./lapse.nix {
         withSilero = true;
       };
-    }
+    };
+  in
+    packages // overrides
 )

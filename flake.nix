@@ -271,13 +271,10 @@
             config.allowUnfree = true;
           };
 
-          onlyDerivations = set:
-            lib.filterAttrs (_: v: lib.isDerivation v) set;
-
           rennaPkgs = self.lib.makePackages pkgs' ./pkgs {};
         in {
-          legacyPackages = onlyDerivations rennaPkgs;
-          packages = onlyDerivations rennaPkgs;
+          legacyPackages = rennaPkgs;
+          packages = lib.filterAttrs (_: lib.isDerivation) rennaPkgs;
 
           overlayAttrs = {
             renna = lib.recurseIntoAttrs self'.legacyPackages;

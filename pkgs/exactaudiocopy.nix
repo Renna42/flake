@@ -83,6 +83,6 @@ in
       homepage = "https://www.exactaudiocopy.de/";
       changelog = "https://www.exactaudiocopy.de/en/index.php/resources/whats-new/whats-new/";
       license = lib.licenses.unfree;
-      platforms = wine.meta.platforms;
+      platforms = ["x86_64-linux" "i686-linux"];
     };
   }

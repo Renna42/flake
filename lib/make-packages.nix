@@ -1,29 +1,21 @@
 {lib}: let
-  isSupportedUnderSystem = sys: p:
-    if p.meta ? platforms
-    then lib.elem sys p.meta.platforms
-    else true;
+  isAvailable = hostPlatform: p:
+    !(p.meta.broken or false) && lib.meta.availableOn hostPlatform p;
 
-  filterPackage = system: p: !(p.meta.broken or false) && isSupportedUnderSystem system p;
-
-  filter = system: t:
-    if lib.isAttrs t
-    then
-      # builtins.trace "look into"
-      lib.mapAttrs (_name: v:
-        if v.recurseForDerivations or false
-        then filter system v
-        else v) (
-        lib.filterAttrs (
-          _: p:
-            !(lib.isDerivation p)
-            ||
-            # or p is a derivation
-            filterPackage system p
-        )
-        t
-      )
-    else t;
+  filter = hostPlatform: attrs:
+    lib.pipe attrs [
+      (lib.filterAttrs (
+        _: v:
+          (lib.isDerivation v && isAvailable hostPlatform v)
+          || (v.recurseForDerivations or false)
+      ))
+      (lib.mapAttrs (
+        _: v:
+          if v.recurseForDerivations or false
+          then filter hostPlatform v
+          else v
+      ))
+    ];
 in
   pkgs: path: extraArgs:
-    filter pkgs.stdenv.hostPlatform.system (pkgs.callPackage path extraArgs)
+    filter pkgs.stdenv.hostPlatform (pkgs.callPackage path extraArgs)
