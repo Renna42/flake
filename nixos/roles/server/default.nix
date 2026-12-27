@@ -1,6 +1,5 @@
 {
   lib,
-  pkgs,
   hostname,
   ...
 }: {
@@ -19,7 +18,6 @@
       grub.enable = lib.mkDefault false;
       efi.canTouchEfiVariables = true;
     };
-    kernelPackages = pkgs.linuxPackages_xanmod_stable;
   };
 
   # No need for fonts and documentation on a server

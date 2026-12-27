@@ -1,6 +1,31 @@
 {
   description = "Renna's System Flake";
 
+  nixConfig = {
+    extra-substituters = [
+      # keep-sorted start
+      "https://cache.lantian.pub/lantian"
+      "https://cache.nixos-cuda.org"
+      "https://catppuccin.cachix.org"
+      "https://devenv.cachix.org"
+      "https://linyinfeng.cachix.org"
+      "https://nix-community.cachix.org"
+      "https://nix-gaming.cachix.org"
+      # keep-sorted end
+    ];
+    extra-trusted-public-keys = [
+      # keep-sorted start case=no
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+      "catppuccin.cachix.org-1:noG/4HkbhJb+lUAdKrph6LaozJvAeEEZj4N732IysmU="
+      "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+      "linyinfeng.cachix.org-1:sPYQXcNrnCf7Vr7T0YmjXz5dMZ7aOKG3EqLja0xr9MM="
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
+      # keep-sorted end
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -186,17 +211,24 @@
         overlays
         ;
     };
-    nixosMachines = [
-      "Mizuka"
-      "Quebec"
-      "Shirobako"
-    ];
+    nixosMachines = {
+      Mizuka = {
+        system = "x86_64-linux";
+      };
+      Quebec = {
+        system = "aarch64-linux";
+      };
+      Shirobako = {
+        system = "x86_64-linux";
+      };
+    };
     darwinMachines = ["Schwarzschild"];
 
     deployLib = inputs.deploy-rs.lib;
   in
     flake-parts.lib.mkFlake {inherit inputs;} (
       {
+        withSystem,
         flake-parts-lib,
         lib,
         ...
@@ -239,17 +271,21 @@
         perSystem = {
           self',
           pkgs,
+          unstablePkgs,
           config,
           system,
           ...
         }: let
-          pkgs' = import self.inputs.nixpkgs-unstable {
+          rennaPkgs = self.lib.makePackages unstablePkgs ./pkgs {};
+        in {
+          _module.args.unstablePkgs = import inputs.nixpkgs-unstable {
             inherit system overlays;
-            config.allowUnfree = true;
+            config = {
+              allowUnfree = true;
+              permittedInsecurePackages = [];
+            };
           };
 
-          rennaPkgs = self.lib.makePackages pkgs' ./pkgs {};
-        in {
           legacyPackages = rennaPkgs;
           packages = lib.filterAttrs (_: lib.isDerivation) rennaPkgs;
 
@@ -301,78 +337,79 @@
 
           lib = import ./lib {inherit (nixpkgs) lib;};
 
-          nixosConfigurations = lib.genAttrs nixosMachines (
-            hostname: let
-              system =
-                if hostname == "Quebec"
-                then "aarch64-linux"
-                else "x86_64-linux";
-              unstablePkgs = import inputs.nixpkgs-unstable {
-                inherit system overlays;
-                config = {
-                  allowUnfree = true;
-                  permittedInsecurePackages = [];
-                };
-              };
-            in
-              nixpkgs.lib.nixosSystem {
-                specialArgs =
-                  globalSpecialArgs
-                  // {
-                    inherit hostname unstablePkgs;
-                  };
-                modules = [
-                  ./configurations/${hostname}
-                  ./nixos/common
-                  ./shared
-                  # keep-sorted start
-                  inputs.angrr.nixosModules.angrr
-                  inputs.disko.nixosModules.disko
-                  inputs.home-manager.nixosModules.home-manager
-                  inputs.nur-xddxdd.nixosModules.qemu-user-static-binfmt
-                  inputs.sops-nix.nixosModules.sops
-                  inputs.stylix.nixosModules.stylix
-                  # keep-sorted end
-                ];
-              }
-          );
+          nixosConfigurations =
+            lib.mapAttrs (
+              hostname: machine:
+                withSystem machine.system (
+                  {unstablePkgs, ...}:
+                    nixpkgs.lib.nixosSystem {
+                      specialArgs =
+                        globalSpecialArgs
+                        // {
+                          inherit hostname unstablePkgs;
+                        };
+                      modules = [
+                        ./configurations/${hostname}
+                        ./nixos/common
+                        ./shared
+                        # keep-sorted start
+                        inputs.angrr.nixosModules.angrr
+                        inputs.disko.nixosModules.disko
+                        inputs.home-manager.nixosModules.home-manager
+                        inputs.nur-xddxdd.nixosModules.qemu-user-static-binfmt
+                        inputs.sops-nix.nixosModules.sops
+                        inputs.stylix.nixosModules.stylix
+                        # keep-sorted end
+                      ];
+                    }
+                )
+            )
+            nixosMachines;
 
-          deploy.nodes = lib.genAttrs nixosMachines (
-            hostname: {
-              inherit hostname;
-              sshUser = "root";
-              profiles.system = {
-                user = "root";
-                path = deployLib.x86_64-linux.activate.nixos self.nixosConfigurations."${hostname}";
-              };
-            }
-          );
+          deploy = {
+            sshUser = "root";
+            user = "root";
+            autoRollback = true;
+            magicRollback = true;
+
+            nodes =
+              lib.mapAttrs (
+                name: cfg: let
+                  machine = nixosMachines.${name};
+                  inherit (cfg.pkgs.stdenv.hostPlatform) system;
+                  deployOverrides = removeAttrs machine ["system"];
+                in
+                  {
+                    hostname = name;
+                    profiles.system.path = deployLib.${system}.activate.nixos cfg;
+                  }
+                  // deployOverrides
+              )
+              self.nixosConfigurations;
+          };
 
           darwinConfigurations = lib.genAttrs darwinMachines (
-            hostname: let
-              system = "aarch64-darwin";
-              unstablePkgs = import inputs.nixpkgs-unstable {
-                inherit system overlays;
-                config.allowUnfree = true;
-              };
-            in
-              inputs.darwin.lib.darwinSystem {
-                specialArgs =
-                  globalSpecialArgs
-                  // {
-                    inherit hostname unstablePkgs;
-                  };
-                modules = [
-                  ./darwin
-                  ./shared
-                  # keep-sorted start
-                  inputs.angrr.darwinModules.angrr
-                  inputs.home-manager.darwinModules.home-manager
-                  inputs.sops-nix.darwinModules.sops
-                  inputs.stylix.darwinModules.stylix
-                  # keep-sorted end
-                ];
-              }
+            hostname:
+              withSystem "aarch64-darwin" (
+                {unstablePkgs, ...}:
+                  inputs.darwin.lib.darwinSystem {
+                    specialArgs =
+                      globalSpecialArgs
+                      // {
+                        inherit hostname unstablePkgs;
+                      };
+                    modules = [
+                      ./darwin
+                      ./shared
+                      # keep-sorted start
+                      inputs.angrr.darwinModules.angrr
+                      inputs.home-manager.darwinModules.home-manager
+                      inputs.sops-nix.darwinModules.sops
+                      inputs.stylix.darwinModules.stylix
+                      # keep-sorted end
+                    ];
+                  }
+              )
           );
         };
       }

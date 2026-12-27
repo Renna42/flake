@@ -5,41 +5,76 @@
   ...
 }: let
   myKernelPackageFor = kernel: let
-    kacheKernelStdenv = let
-      newStdenv = pkgs.overrideCC kernel.stdenv (pkgs.kacheWrapper.override {
-        inherit (kernel.stdenv) cc;
-      });
-      mkKachePlatform = platform:
-        platform
-        // {
-          linux-kernel =
-            platform.linux-kernel
-            // {
-              makeFlags =
-                (platform.linux-kernel.makeFlags or [])
-                ++ [
-                  "CC=${lib.getExe' newStdenv.cc "cc"}"
-                  "HOSTCC=${lib.getExe' newStdenv.cc "cc"}"
-                  "HOSTCXX=${lib.getExe' newStdenv.cc "c++"}"
-                ];
-            };
-        };
-    in
-      newStdenv.override {
-        hostPlatform = mkKachePlatform newStdenv.hostPlatform;
-        buildPlatform = mkKachePlatform newStdenv.buildPlatform;
-      };
-    kacheKernel = kernel.override {
-      stdenv = kacheKernelStdenv;
-    };
-
-    kernelPackages =
-      pkgs.linuxKernel.packagesFor
-      (
-        if config.renna.kache.enable
-        then kacheKernel
-        else kernel
-      );
+    # ccacheCC = pkgs.ccacheWrapper.override {
+    #   inherit (kernel.stdenv) cc;
+    #   extraConfig = let
+    #     cfg = config.programs.ccache;
+    #   in ''
+    #     export CCACHE_COMPRESS=1
+    #     export CCACHE_DIR="${config.programs.ccache.cacheDir}"
+    #     export CCACHE_UMASK=000
+    #     export CCACHE_SLOPPINESS=random_seed,include_file_mtime,time_macros
+    #     if [ ! -d "$CCACHE_DIR" ]; then
+    #       echo "====="
+    #       echo "Directory '$CCACHE_DIR' does not exist"
+    #       echo "Please create it with:"
+    #       echo "  sudo mkdir -m0777 '$CCACHE_DIR'"
+    #       echo "  sudo chown ${cfg.owner}:${cfg.group} '$CCACHE_DIR'"
+    #       echo "====="
+    #       exit 1
+    #     fi
+    #     if [ ! -w "$CCACHE_DIR" ]; then
+    #       echo "====="
+    #       echo "Directory '$CCACHE_DIR' is not accessible for user $(whoami)"
+    #       echo "Please verify its access permissions"
+    #       echo "====="
+    #       exit 1
+    #     fi
+    #   '';
+    # };
+    # ccBin =
+    #   if (ccacheCC.isClang or false)
+    #   then "clang"
+    #   else "cc";
+    # cxxBin =
+    #   if (ccacheCC.isClang or false)
+    #   then "clang++"
+    #   else "c++";
+    # ccacheMakeFlags = [
+    #   "CC=${lib.getExe' ccacheCC ccBin}"
+    #   "HOSTCC=${lib.getExe' ccacheCC ccBin}"
+    #   "HOSTCXX=${lib.getExe' ccacheCC cxxBin}"
+    # ];
+    # ccacheKernelStdenv = let
+    #   newStdenv = pkgs.overrideCC kernel.stdenv ccacheCC;
+    #   mkCCachePlatform = platform:
+    #     platform
+    #     // {
+    #       linux-kernel =
+    #         platform.linux-kernel
+    #         // {
+    #           makeFlags =
+    #             (platform.linux-kernel.makeFlags or [])
+    #             ++ ccacheMakeFlags;
+    #         };
+    #     };
+    # in
+    #   newStdenv.override {
+    #     hostPlatform = mkCCachePlatform newStdenv.hostPlatform;
+    #     buildPlatform = mkCCachePlatform newStdenv.buildPlatform;
+    #   };
+    # ccacheKernel =
+    #   (kernel.override {
+    #     stdenv = ccacheKernelStdenv;
+    #     buildPackages =
+    #       pkgs.buildPackages
+    #       // {
+    #         stdenv = ccacheKernelStdenv;
+    #       };
+    #   }).overrideAttrs (old: {
+    #     makeFlags = (old.makeFlags or []) ++ ccacheMakeFlags;
+    #   });
+    kernelPackages = pkgs.linuxKernel.packagesFor kernel;
 
     llvmOverride = kernelPackages_:
       kernelPackages_.extend (

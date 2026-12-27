@@ -1,8 +1,6 @@
 {pkgs, ...}: {
   home.packages = with pkgs;
     [
-      (pkgs.withKache "ffmpeg-renna-full" pkgs.renna.ffmpeg-renna-full)
-
       # keep-sorted start case=no
       bchunk
       chromaprint
@@ -17,6 +15,7 @@
       libwebp
       loudgain
       renna.dekophony
+      renna.ffmpeg-renna-full
       renna.harletty-bridge
       renna.ilass
       renna.lapse-silero

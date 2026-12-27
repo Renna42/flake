@@ -5,7 +5,6 @@
     enable = true;
 
     # Clients
-    discord.enable = false;
     vesktop.enable = true;
 
     # Plugins

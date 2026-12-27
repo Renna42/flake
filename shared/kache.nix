@@ -52,13 +52,14 @@ in {
       description = "Extra shell commands injected into Kache compiler wrappers.";
     };
   };
+
   config = lib.mkMerge [
     {
       warnings = lib.optional (builtins.elem "kache" cfg.packageNames) ''
         renna.kache.packageNames contains "kache", which has been ignored to prevent infinite recursion.
       '';
 
-      nixpkgs.overlays =
+      nixpkgs.overlays = lib.mkMerge [
         [
           (final: prev: let
             kachePkg =
@@ -77,7 +78,7 @@ in {
                 echo "=====" >&2
                 echo "Directory '$KACHE_CACHE_DIR' does not exist" >&2
                 echo "Please create it with:" >&2
-                echo "  sudo mkdir -p -m1777 '$KACHE_CACHE_DIR'" >&2
+                echo "  sudo mkdir -p -m0777 '$KACHE_CACHE_DIR'" >&2
                 echo "and ensure '$KACHE_CACHE_DIR' is in nix.settings.extra-sandbox-paths" >&2
                 echo "=====" >&2
                 exit 1
@@ -86,24 +87,31 @@ in {
                 echo "=====" >&2
                 echo "Directory '$KACHE_CACHE_DIR' is not writable for user $(whoami)" >&2
                 echo "Please verify its permissions with:" >&2
-                echo "  sudo chmod 1777 '$KACHE_CACHE_DIR'" >&2
+                echo "  sudo chmod 0777 '$KACHE_CACHE_DIR'" >&2
                 echo "=====" >&2
                 exit 1
               fi
             '';
 
-            kacheRustcWrapper = final.writeShellScript "kache-rustc-wrapper" ''
-              set -e
-              umask 000
-              export KACHE_CACHE_DIR="${cfg.cacheDir}"
-              export KACHE_MAX_SIZE="${cfg.cacheSize}"
-              export KACHE_HOST_CONFIG="${kacheConfigFile}"
-              export KACHE_RUNTIME_DIR="''${KACHE_RUNTIME_DIR:-''${TMPDIR:-/tmp}/kache-run}"
-              mkdir -p -m 0700 "$KACHE_RUNTIME_DIR"
-              ${cfg.extraConfig}
-              ${dirCheckScript}
-              exec ${kacheBin} "$@"
-            '';
+            mkKacheExec = name: extraConfig:
+              final.writeShellScript name ''
+                set -e
+                umask 000
+                export KACHE_CACHE_DIR="${cfg.cacheDir}"
+                export KACHE_MAX_SIZE="${cfg.cacheSize}"
+                export KACHE_HOST_CONFIG="${kacheConfigFile}"
+                export KACHE_RUNTIME_DIR="''${KACHE_RUNTIME_DIR:-''${TMPDIR:-/tmp}/kache-run}"
+                export XDG_RUNTIME_DIR="$KACHE_RUNTIME_DIR"
+                mkdir -p -m 0700 "$KACHE_RUNTIME_DIR"
+                ${extraConfig}
+                ${dirCheckScript}
+                rc=0
+                ${kacheBin} "$@" || rc=$?
+                chmod -f 0666 "$KACHE_CACHE_DIR"/index.db* 2>/dev/null || true
+                exit $rc
+              '';
+
+            kacheRustcWrapper = mkKacheExec "kache-rustc-wrapper" cfg.extraConfig;
           in {
             kacheLinks = lib.makeOverridable (
               {
@@ -116,18 +124,7 @@ in {
                   then unwrappedCC.cc
                   else unwrappedCC;
 
-                kacheExec = final.writeShellScript "kache-cc-exec" ''
-                  set -e
-                  umask 000
-                  export KACHE_CACHE_DIR="${cfg.cacheDir}"
-                  export KACHE_MAX_SIZE="${cfg.cacheSize}"
-                  export KACHE_HOST_CONFIG="${kacheConfigFile}"
-                  export KACHE_RUNTIME_DIR="''${KACHE_RUNTIME_DIR:-''${TMPDIR:-/tmp}/kache-run}"
-                  mkdir -p -m 0700 "$KACHE_RUNTIME_DIR"
-                  ${extraConfig}
-                  ${dirCheckScript}
-                  exec ${kacheBin} "$@"
-                '';
+                kacheExec = mkKacheExec "kache-cc-exec" extraConfig;
               in
                 final.runCommand "kache-links-${realCC.name or "cc"}" {
                   passthru =
@@ -213,20 +210,19 @@ in {
 
                 _kacheSetupCompilers() {
                   export KACHE_RUNTIME_DIR="''${TMPDIR:-/tmp}/kache-run"
+                  export XDG_RUNTIME_DIR="$KACHE_RUNTIME_DIR"
                   mkdir -p -m 0700 "$KACHE_RUNTIME_DIR"
 
-                  if [ -z "''${NIX_KACHE_CC_WRAPPED:-}" ]; then
-                    export CMAKE_C_COMPILER_LAUNCHER="${kacheRustcWrapper}"
-                    export CMAKE_CXX_COMPILER_LAUNCHER="${kacheRustcWrapper}"
-                    case "''${CC:-}" in
-                      *"kache"*) ;;
-                      *) export CC="${kacheRustcWrapper} ''${CC:-cc}" ;;
-                    esac
-                    case "''${CXX:-}" in
-                      *"kache"*) ;;
-                      *) export CXX="${kacheRustcWrapper} ''${CXX:-c++}" ;;
-                    esac
-                  fi
+                  export CMAKE_C_COMPILER_LAUNCHER="${kacheRustcWrapper}"
+                  export CMAKE_CXX_COMPILER_LAUNCHER="${kacheRustcWrapper}"
+                  case "''${CC:-}" in
+                    *"kache"*) ;;
+                    *) export CC="${kacheRustcWrapper} ''${CC:-cc}" ;;
+                  esac
+                  case "''${CXX:-}" in
+                    *"kache"*) ;;
+                    *) export CXX="${kacheRustcWrapper} ''${CXX:-c++}" ;;
+                  esac
                 }
 
                 _kacheCheckDir() {
@@ -237,38 +233,42 @@ in {
                 preBuildHooks+=(_kacheCheckDir)
               '');
 
-            withKache = name: pkg: let
-              fnArgs =
-                if pkg ? override
-                then lib.functionArgs pkg.override
-                else {};
-              wrapped =
-                if fnArgs ? stdenv
-                then
-                  (pkg.override {
-                    stdenv =
-                      if (pkg.stdenv.cc.isClang or false)
-                      then final.kacheClangStdenv
-                      else final.kacheStdenv;
-                  }).overrideAttrs (old: {
-                    env =
-                      (old.env or {})
-                      // {
-                        RUSTC_WRAPPER = "${kacheRustcWrapper}";
-                        CC_KNOWN_WRAPPER_CUSTOM = "kache";
-                      };
-                  })
-                else
-                  pkg.overrideAttrs (old: {
-                    nativeBuildInputs = (old.nativeBuildInputs or []) ++ [final.kacheHook];
-                  });
-            in
-              if cfg.trace
-              then builtins.trace "with kache: ${name}" wrapped
-              else wrapped;
+            withKache = name: pkg:
+              if !cfg.enable
+              then pkg
+              else let
+                fnArgs =
+                  if pkg ? override
+                  then lib.functionArgs pkg.override
+                  else {};
+                wrapped =
+                  if fnArgs ? stdenv
+                  then
+                    (pkg.override {
+                      stdenv =
+                        if (pkg.stdenv.cc.isClang or false)
+                        then final.kacheClangStdenv
+                        else final.kacheStdenv;
+                    }).overrideAttrs (old: {
+                      env =
+                        (old.env or {})
+                        // {
+                          RUSTC_WRAPPER = "${kacheRustcWrapper}";
+                          CC_KNOWN_WRAPPER_CUSTOM = "kache";
+                        };
+                    })
+                  else
+                    pkg.overrideAttrs (old: {
+                      nativeBuildInputs = (old.nativeBuildInputs or []) ++ [final.kacheHook];
+                    });
+              in
+                if cfg.trace
+                then builtins.trace "with kache: ${name}" wrapped
+                else wrapped;
           })
         ]
-        ++ lib.optionals (cfg.enable && cfg.packageNames != []) [
+
+        (lib.mkIf (cfg.enable && cfg.packageNames != []) (lib.mkAfter [
           (final: prev: let
             safePackageNames = builtins.filter (p: p != "kache") cfg.packageNames;
             updates =
@@ -294,7 +294,8 @@ in {
                 then final.withKache topKey prev.${topKey}
                 else lib.updateManyAttrsByPath subUpdates prev.${topKey}
             ))
-        ];
+        ]))
+      ];
     }
 
     (lib.mkIf cfg.enable (lib.mkMerge [
@@ -323,14 +324,15 @@ in {
 
       (lib.optionalAttrs isNixOS {
         systemd.tmpfiles.rules = [
-          "d ${cfg.cacheDir} 1777 root root -"
+          "d ${cfg.cacheDir} 0777 root root -"
+          "z ${cfg.cacheDir}/index.db* 0666 - - -"
         ];
       })
 
       (lib.optionalAttrs isDarwin {
         system.activationScripts.postActivation.text = ''
           mkdir -p "${cfg.cacheDir}"
-          chmod 1777 "${cfg.cacheDir}"
+          chmod 0777 "${cfg.cacheDir}"
         '';
       })
     ]))

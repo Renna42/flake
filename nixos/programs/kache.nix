@@ -2,8 +2,10 @@ _: {
   renna.kache = {
     enable = true;
     packageNames = [
-      "orender"
-      "harletty-bridge"
+      "renna.orender"
+      "renna.harletty-bridge"
+      "renna.ffmpeg-renna"
+      "renna.ffmpeg-renna-full"
     ];
   };
 }

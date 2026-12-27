@@ -31,6 +31,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoHash = "sha256-l5nubW6uZsAU93+2gwWa/95mq3+rSqNr0jlrdvNb9bM=";
 
   env.VERGEN_GIT_DESCRIBE = finalAttrs.version;
+  auditable = false;
 
   postInstall = ''
     if [ -d "$out/lib" ]; then
