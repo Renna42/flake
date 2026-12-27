@@ -1,29 +1,6 @@
 {
   description = "Renna's System Flake";
 
-  nixConfig = {
-    extra-substituters = [
-      # keep-sorted start
-      "https://cache.lantian.pub/lantian"
-      "https://cache.nixos-cuda.org"
-      "https://catppuccin.cachix.org"
-      "https://linyinfeng.cachix.org"
-      "https://nix-community.cachix.org"
-      "https://nix-gaming.cachix.org"
-      # keep-sorted end
-    ];
-    extra-trusted-public-keys = [
-      # keep-sorted start case=no
-      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-      "catppuccin.cachix.org-1:noG/4HkbhJb+lUAdKrph6LaozJvAeEEZj4N732IysmU="
-      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
-      "linyinfeng.cachix.org-1:sPYQXcNrnCf7Vr7T0YmjXz5dMZ7aOKG3EqLja0xr9MM="
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
-      # keep-sorted end
-    ];
-  };
-
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -43,10 +20,7 @@
     };
 
     # keep-sorted start block=yes
-    angrr = {
-      url = "github:linyinfeng/angrr";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    angrr.url = "github:linyinfeng/angrr";
     betterfox-nix = {
       url = "github:HeitorAugustoLN/betterfox-nix";
       inputs.flake-parts.follows = "flake-parts";
@@ -54,10 +28,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.systems.follows = "systems";
     };
-    catppuccin = {
-      url = "github:catppuccin/nix/release-26.11";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    catppuccin.url = "github:catppuccin/nix/release-26.11";
     chinese-fonts-overlay = {
       url = "github:brsvh/chinese-fonts-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -86,10 +57,7 @@
       inputs.flake-utils.follows = "flake-utils";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    flat-flake = {
-      url = "github:linyinfeng/flat-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    flat-flake.url = "github:linyinfeng/flat-flake";
     git-hooks-nix = {
       url = "github:cachix/git-hooks.nix";
       inputs.flake-compat.follows = "flake-compat";
@@ -122,14 +90,12 @@
       url = "github:xddxdd/nix-cachyos-kernel/release";
       inputs.flake-compat.follows = "flake-compat";
       inputs.flake-parts.follows = "flake-parts";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-gaming = {
       url = "github:fufexan/nix-gaming";
       inputs.flake-compat.follows = "flake-compat";
       inputs.flake-parts.follows = "flake-parts";
       inputs.git-hooks.follows = "git-hooks-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
@@ -157,7 +123,6 @@
     nur = {
       url = "github:nix-community/NUR";
       inputs.flake-parts.follows = "flake-parts";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     nur-xddxdd = {
       url = "github:xddxdd/nur-packages";
@@ -240,6 +205,9 @@
 
         flatFlake.config.allowed = [
           # keep-sorted start block=yes
+          ["nix-cachyos-kernel" "nixpkgs"]
+          ["nix-gaming" "nixpkgs"]
+          ["nur-xddxdd" "nixpkgs"]
           ["stylix" "base16" "fromYaml"]
           ["stylix" "base16"]
           ["stylix" "base16-fish"]
