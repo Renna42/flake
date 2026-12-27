@@ -13,7 +13,6 @@
     cdrtools
     dvdplusrwtools
     libbluray-full
-    renna.gen-rdk
     udftools
     whipper
     # keep-sorted end
