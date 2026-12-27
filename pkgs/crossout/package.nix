@@ -44,7 +44,7 @@ in
 
     meta = with lib; {
       description = "CLI control tool for Shanling EC Zero T Crossover over USB HID";
-      license = licenses.unfree;
+      license = licenses.mit;
       platforms = platforms.linux ++ platforms.darwin;
       mainProgram = "crossout";
     };

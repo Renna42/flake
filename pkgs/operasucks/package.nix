@@ -52,7 +52,7 @@ in
 
     meta = with lib; {
       description = "Pure-software HID status reader and digital filter controller for GLITTER OPERA / OPERA S";
-      license = licenses.unfree;
+      license = licenses.mit;
       platforms = platforms.linux ++ platforms.darwin;
       mainProgram = "operasucks";
     };

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Renna42
+# Licensed under MIT License
+# Super-powered by Gemini 4.0 Neon
 from __future__ import annotations
 
 import argparse
