@@ -1,5 +1,13 @@
 {pkgs, ...}: {
   home.packages = with pkgs; [
-    rust-bin.stable.latest.default
+    rustc
+    cargo
+    rustfmt
+    clippy
+    rust-analyzer
   ];
+
+  home.sessionVariables = {
+    RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+  };
 }

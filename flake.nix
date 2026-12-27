@@ -171,10 +171,6 @@
       inputs.pre-commit-hooks-nix.follows = "git-hooks-nix";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -331,7 +327,6 @@
             nix4vscode = inputs.nix4vscode.overlays.default;
             nur = inputs.nur.overlays.default;
             nur-xddxdd = inputs.nur-xddxdd.overlays.inSubTree-pinnedNixpkgs;
-            rust-overlay = inputs.rust-overlay.overlays.default;
             # keep-sorted end
           };
 
