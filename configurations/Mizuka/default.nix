@@ -49,6 +49,7 @@
       gparted-full
       nvme-cli
       renna.operasucks
+      renna.crossout
     ]
     ++ (with unstablePkgs; [
       bitwarden-desktop
@@ -56,6 +57,7 @@
 
   services.udev.packages = with pkgs; [
     renna.operasucks
+    renna.crossout
   ];
 
   renna = {
