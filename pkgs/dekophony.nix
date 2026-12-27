@@ -6,13 +6,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "dekophony";
-  version = "2.1.0";
+  version = "2.2.0";
 
   src = fetchFromGitHub {
     owner = "TheM14";
     repo = "Dekophony";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-OGyGUfaXRtO4+MeIj3sBX6107j0pF9TK4XLb3nFQkK8=";
+    hash = "sha256-UsACSot/T5c5RY3jb0PXLt7zHoeiZEa6lpJmo5nR3AE=";
   };
 
   nativeBuildInputs = [
