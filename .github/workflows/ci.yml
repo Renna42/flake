@@ -33,3 +33,5 @@ jobs:
 
       - name: Check formatting
         run: nix fmt -- --fail-on-change --ci
+      - name: Check flat-flake
+        run: nix build .#checks.x86_64-linux.flat-flake --no-link

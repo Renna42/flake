@@ -20,7 +20,10 @@
     };
 
     # keep-sorted start block=yes
-    angrr.url = "github:linyinfeng/angrr";
+    angrr = {
+      url = "github:linyinfeng/angrr";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     betterfox-nix = {
       url = "github:HeitorAugustoLN/betterfox-nix";
       inputs.flake-parts.follows = "flake-parts";
@@ -28,7 +31,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.systems.follows = "systems";
     };
-    catppuccin.url = "github:catppuccin/nix/release-26.11";
+    catppuccin = {
+      url = "github:catppuccin/nix/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     chinese-fonts-overlay = {
       url = "github:brsvh/chinese-fonts-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -57,7 +63,10 @@
       inputs.flake-utils.follows = "flake-utils";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    flat-flake.url = "github:linyinfeng/flat-flake";
+    flat-flake = {
+      url = "github:linyinfeng/flat-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     git-hooks-nix = {
       url = "github:cachix/git-hooks.nix";
       inputs.flake-compat.follows = "flake-compat";
@@ -95,6 +104,7 @@
       url = "github:fufexan/nix-gaming";
       inputs.flake-compat.follows = "flake-compat";
       inputs.flake-parts.follows = "flake-parts";
+      inputs.nixpkgs.follows = "nixpkgs";
       inputs.git-hooks.follows = "git-hooks-nix";
     };
     nix-index-database = {
@@ -206,12 +216,7 @@
 
         flatFlake.config.allowed = [
           # keep-sorted start block=yes
-          ["angrr" "nixpkgs"]
-          ["catppuccin" "nixpkgs"]
-          ["flat-flake" "nixpkgs"]
           ["nix-cachyos-kernel" "nixpkgs"]
-          ["nix-gaming" "nixpkgs"]
-          ["nur-xddxdd" "nixpkgs"]
           ["stylix" "base16" "fromYaml"]
           ["stylix" "base16"]
           ["stylix" "base16-fish"]
@@ -252,7 +257,7 @@
             renna = lib.recurseIntoAttrs self'.legacyPackages;
           };
 
-          checks = deployLib.deployChecks self'.deploy;
+          checks = deployLib.${system}.deployChecks self.deploy;
 
           devShells.default = pkgs.mkShell {
             packages = with pkgs; [
