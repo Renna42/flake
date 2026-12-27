@@ -123,6 +123,7 @@
     nur = {
       url = "github:nix-community/NUR";
       inputs.flake-parts.follows = "flake-parts";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nur-xddxdd = {
       url = "github:xddxdd/nur-packages";
@@ -205,6 +206,9 @@
 
         flatFlake.config.allowed = [
           # keep-sorted start block=yes
+          ["angrr" "nixpkgs"]
+          ["catppuccin" "nixpkgs"]
+          ["flat-flake" "nixpkgs"]
           ["nix-cachyos-kernel" "nixpkgs"]
           ["nix-gaming" "nixpkgs"]
           ["nur-xddxdd" "nixpkgs"]
