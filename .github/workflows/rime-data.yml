@@ -9,6 +9,10 @@ on:
       - "pkgs/oh-my-rime.nix"
       - "pkgs/rime-*"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -32,34 +36,50 @@ jobs:
           HASH=$(nix eval --raw .#rime-data.outPath | cut -d'-' -f1 | cut -d'/' -f4)
           echo "hash=$HASH" >> "$GITHUB_OUTPUT"
 
-      - name: Check Artifact Cache
-        id: cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: result
-          key: rime-data-${{ steps.nix-hash.outputs.hash }}
-
-      - name: Build rime-data
-        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
-        run: nix build .#rime-data
-
-      - name: Package rime-data
-        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
-        run: 7z a -r rime-data.zip ./result/share/rime-data/*
-
-      - name: Publish Release
-        if: steps.cache.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
+      - name: Check if already published
+        id: check-release
+        if: github.event_name != 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: rime-data
           HASH: ${{ steps.nix-hash.outputs.hash }}
         run: |
+          BODY=$(gh release view "$TAG" --json body -q .body 2>/dev/null || echo "")
+          if echo "$BODY" | grep -qF -- "$HASH"; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build rime-data
+        if: steps.check-release.outputs.published != 'true'
+        run: nix build .#rime-data
+
+      - name: Package rime-data
+        if: steps.check-release.outputs.published != 'true'
+        run: 7z a -r rime-data.zip ./result/share/rime-data/*
+
+      - name: Publish Release
+        if: steps.check-release.outputs.published != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: rime-data
+          HASH: ${{ steps.nix-hash.outputs.hash }}
+        run: |
+          BUILD_DATE=$(date -u '+%Y-%m-%d %H:%M:%S UTC')
+          NOTES=$(cat <<EOF
+          - **Nix Hash:** \`$HASH\`
+          - **Commit:** $GITHUB_SHA
+          - **Build Date:** $BUILD_DATE
+          EOF
+          )
+
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" rime-data.zip --clobber
-            gh release edit "$TAG" --notes "Latest build: \`$HASH\`"
+            gh release edit "$TAG" --notes "$NOTES"
           else
             gh release create "$TAG" rime-data.zip \
               --title "rime-data" \
-              --notes "Latest build: \`$HASH\`" \
+              --notes "$NOTES" \
               --latest=false
           fi
