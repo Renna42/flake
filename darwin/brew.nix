@@ -105,7 +105,7 @@
         "imhex"
         "makemkv"
         "orcastudio"
-        "splayer-next@beta"
+        "splayer-next"
         "teamspeak-client@beta"
         "xld"
         # keep-sorted end
