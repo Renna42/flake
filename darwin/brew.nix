@@ -102,6 +102,7 @@
       ++ fromTap "Renna42/tap" [
         # keep-sorted start
         "angry-ip-scanner"
+        "ayugram"
         "imhex"
         "makemkv"
         "orcastudio"
