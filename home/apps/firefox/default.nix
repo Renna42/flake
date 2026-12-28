@@ -1,11 +1,35 @@
 {
   inputs,
+  config,
   lib,
   pkgs,
   unstablePkgs,
   ...
 }: let
   profileName = "renna";
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  profilePath = config.programs.firefox.profiles.${profileName}.path;
+
+  rawConfigPath = config.programs.firefox.configPath;
+  firefoxConfigDir =
+    if lib.hasPrefix "/" rawConfigPath
+    then rawConfigPath
+    else "${config.home.homeDirectory}/${rawConfigPath}";
+
+  profileDir =
+    if isDarwin
+    then "${firefoxConfigDir}/Profiles/${profilePath}"
+    else "${firefoxConfigDir}/${profilePath}";
+
+  cacheDir =
+    if isDarwin
+    then "${config.home.homeDirectory}/Library/Caches/Firefox/Profiles/${profilePath}"
+    else "${config.xdg.cacheHome}/mozilla/firefox/${profilePath}";
+
+  extensionsHash = builtins.hashString "sha256" (
+    lib.concatMapStringsSep "\n" toString
+    (config.programs.firefox.profiles.${profileName}.extensions.packages or [])
+  );
 in {
   imports = [inputs.betterfox-nix.homeModules.betterfox];
 
@@ -213,9 +237,35 @@ in {
   stylix.targets.firefox.enable = false;
   catppuccin.firefox.enable = true;
 
-  home.sessionVariables = {
-    MOZ_X11_EGL = "1";
-    MOZ_USE_XINPUT2 = "1";
-    MOZ_DISABLE_RDD_SANDBOX = "1";
+  home = {
+    sessionVariables = {
+      MOZ_X11_EGL = "1";
+      MOZ_USE_XINPUT2 = "1";
+      MOZ_DISABLE_RDD_SANDBOX = "1";
+    };
+    activation.firefoxClearAddonCache = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      PROFILE_DIR="${profileDir}"
+      CACHE_DIR="${cacheDir}"
+      HASH_FILE="$PROFILE_DIR/.nix-extensions-hash"
+      NEW_HASH="${extensionsHash}"
+
+      if [ -d "$PROFILE_DIR" ]; then
+        OLD_HASH=""
+        if [ -f "$HASH_FILE" ]; then
+          OLD_HASH="$(cat "$HASH_FILE")"
+        fi
+
+        if [ "$OLD_HASH" != "$NEW_HASH" ]; then
+          echo "Firefox extensions changed, clearing startup cache for $PROFILE_DIR..."
+          if [ -d "$CACHE_DIR/startupCache" ]; then
+            run rm -rf "$CACHE_DIR/startupCache"
+          fi
+          if [ -f "$PROFILE_DIR/addonStartup.json.lz4" ]; then
+            run rm -f "$PROFILE_DIR/addonStartup.json.lz4"
+          fi
+          run sh -c 'printf "%s\n" "$1" > "$2"' _ "$NEW_HASH" "$HASH_FILE"
+        fi
+      fi
+    '';
   };
 }

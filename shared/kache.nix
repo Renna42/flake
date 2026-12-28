@@ -73,26 +73,6 @@ in {
               local_max_size = "${cfg.cacheSize}"
             '';
 
-            dirCheckScript = ''
-              if [ ! -d "$KACHE_CACHE_DIR" ]; then
-                echo "=====" >&2
-                echo "Directory '$KACHE_CACHE_DIR' does not exist" >&2
-                echo "Please create it with:" >&2
-                echo "  sudo mkdir -p -m0777 '$KACHE_CACHE_DIR'" >&2
-                echo "and ensure '$KACHE_CACHE_DIR' is in nix.settings.extra-sandbox-paths" >&2
-                echo "=====" >&2
-                exit 1
-              fi
-              if [ ! -w "$KACHE_CACHE_DIR" ]; then
-                echo "=====" >&2
-                echo "Directory '$KACHE_CACHE_DIR' is not writable for user $(whoami)" >&2
-                echo "Please verify its permissions with:" >&2
-                echo "  sudo chmod 0777 '$KACHE_CACHE_DIR'" >&2
-                echo "=====" >&2
-                exit 1
-              fi
-            '';
-
             mkKacheExec = name: extraConfig:
               final.writeShellScript name ''
                 set -e
@@ -104,7 +84,12 @@ in {
                 export XDG_RUNTIME_DIR="$KACHE_RUNTIME_DIR"
                 mkdir -p -m 0700 "$KACHE_RUNTIME_DIR"
                 ${extraConfig}
-                ${dirCheckScript}
+
+                if [ ! -d "$KACHE_CACHE_DIR" ] || [ ! -w "$KACHE_CACHE_DIR" ]; then
+                  echo "kache: '$KACHE_CACHE_DIR' is not accessible in sandbox, bypassing kache" >&2
+                  exec "$@"
+                fi
+
                 rc=0
                 ${kacheBin} "$@" || rc=$?
                 chmod -f 0666 "$KACHE_CACHE_DIR"/index.db* 2>/dev/null || true
@@ -209,6 +194,11 @@ in {
                 export CC_KNOWN_WRAPPER_CUSTOM="kache"
 
                 _kacheSetupCompilers() {
+                  if [ ! -d "$KACHE_CACHE_DIR" ] || [ ! -w "$KACHE_CACHE_DIR" ]; then
+                    echo "kache-hook: '$KACHE_CACHE_DIR' is not accessible in sandbox, skipping kache" >&2
+                    return 0
+                  fi
+
                   export KACHE_RUNTIME_DIR="''${TMPDIR:-/tmp}/kache-run"
                   export XDG_RUNTIME_DIR="$KACHE_RUNTIME_DIR"
                   mkdir -p -m 0700 "$KACHE_RUNTIME_DIR"
@@ -225,12 +215,7 @@ in {
                   esac
                 }
 
-                _kacheCheckDir() {
-                  ${dirCheckScript}
-                }
-
                 preConfigureHooks+=(_kacheSetupCompilers)
-                preBuildHooks+=(_kacheCheckDir)
               '');
 
             withKache = name: pkg:
@@ -300,7 +285,7 @@ in {
 
     (lib.mkIf cfg.enable (lib.mkMerge [
       {
-        nix.settings.extra-sandbox-paths = [cfg.cacheDir];
+        nix.settings.extra-sandbox-paths = ["${cfg.cacheDir}?"];
 
         environment.etc."kache/config.toml".text = ''
           [cache]

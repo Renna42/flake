@@ -14,11 +14,7 @@
   ctestCheckHook,
   withSilero ? false,
 }: let
-  onnxLib =
-    if stdenv.hostPlatform.isDarwin
-    then "${onnxruntime.out}/lib/libonnxruntime.dylib"
-    else "${onnxruntime.out}/lib/libonnxruntime.so";
-  sileroModel = "${python3Packages.silero-vad.src}/data/silero_vad.onnx";
+  onnxLib = "${lib.getLib onnxruntime}/lib/libonnxruntime${stdenv.hostPlatform.extensions.sharedLibrary}";
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "lapse" + lib.optionalString withSilero "-silero";
@@ -31,27 +27,34 @@ in
       hash = "sha256-Pqvu/KwQtgE6TzJ3RyvpXwlAzkutfrXkX+5dcew/Ffs=";
     };
 
-    nativeBuildInputs = [
-      cmake
-      pkg-config
-      ffmpeg.dev
-      fftw.dev
+    nativeBuildInputs =
+      [
+        cmake
+        pkg-config
+      ]
+      ++ lib.optional withSilero makeWrapper;
+
+    buildInputs = [
+      ffmpeg
+      fftw
       libfvad
-      zlib.dev
-      makeWrapper
+      zlib
     ];
 
     doCheck = true;
 
     postPatch = ''
       substituteInPlace engine/decoder.h \
-        --replace '#include <fvad.h>' $'extern "C" {\n#include <fvad.h>\n}'
+        --replace-fail '#include <fvad.h>' $'extern "C" {\n#include <fvad.h>\n}'
     '';
 
     postInstall = lib.optionalString withSilero ''
-      wrapProgram $out/bin/lapse \
-        --prefix LAPSE_ONNXRUNTIME : ${onnxLib} \
-        --prefix LAPSE_VAD_MODEL : ${sileroModel}
+      install -Dm644 "${python3Packages.silero-vad.src}/src/silero_vad/data/silero_vad.onnx" \
+        "$out/share/lapse/silero_vad.onnx"
+
+      wrapProgram "$out/bin/lapse" \
+        --set-default LAPSE_ONNXRUNTIME "${onnxLib}" \
+        --set-default LAPSE_VAD_MODEL "$out/share/lapse/silero_vad.onnx"
     '';
 
     nativeCheckInputs = [

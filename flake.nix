@@ -259,6 +259,7 @@
           # keep-sorted end
         ];
 
+        debug = true; # For nixd
         systems = [
           "x86_64-linux"
           "aarch64-linux"
@@ -267,13 +268,19 @@
         perSystem = {
           self',
           pkgs,
-          unstablePkgs,
           config,
           system,
           ...
         }: let
-          rennaPkgs = self.lib.makePackages unstablePkgs ./pkgs {};
+          rennaPkgs = self.lib.makePackages pkgs ./pkgs {};
         in {
+          _module.args.pkgs = import inputs.nixpkgs {
+            inherit system overlays;
+            config = {
+              allowUnfree = true;
+              permittedInsecurePackages = [];
+            };
+          };
           _module.args.unstablePkgs = import inputs.nixpkgs-unstable {
             inherit system overlays;
             config = {

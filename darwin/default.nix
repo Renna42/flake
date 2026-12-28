@@ -7,7 +7,6 @@
   imports = [
     ./brew.nix
     ./proxy.nix
-    ./mirrors.nix
     ./preferences.nix
     ./kache.nix
 

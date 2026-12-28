@@ -5,6 +5,9 @@
   "nix.serverPath": "nixd",
   "nix.serverSettings": {
     "nixd": {
+      "nixpkgs": {
+        "expr": "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.Mizuka.pkgs"
+      },
       "formatting": {
         "command": ["alejandra"]
       },
@@ -17,6 +20,12 @@
         },
         "home-manager": {
           "expr": "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.Mizuka.options.home-manager.users.type.getSubOptions []"
+        },
+        "flake-parts": {
+          "expr": "(builtins.getFlake (builtins.toString ./.)).debug.options"
+        },
+        "flake-parts-perSystem": {
+          "expr": "(builtins.getFlake (builtins.toString ./.)).currentSystem.options"
         }
       }
     }

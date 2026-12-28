@@ -6,6 +6,7 @@
       chromaprint
       cuetools
       dovi-tool
+      ffmpeg
       ffsubsync
       flac
       gpac
@@ -15,7 +16,6 @@
       libwebp
       loudgain
       renna.dekophony
-      renna.ffmpeg-renna-full
       renna.harletty-bridge
       renna.ilass
       renna.lapse-silero
