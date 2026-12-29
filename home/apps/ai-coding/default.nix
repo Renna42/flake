@@ -15,6 +15,17 @@
       name: builtins.readFile (./rules + "/${name}")
     )
     ruleFiles;
+  jsonFormat = pkgs.formats.json {};
+
+  sharedUserSettings = {
+    # keep-sorted start
+    autoExecutionPolicy = "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER";
+    browserJsExecutionPolicy = "BROWSER_JS_EXECUTION_POLICY_AUTO";
+    nonWorkspaceFileAccessPolicy = "AGENT_SETTING_POLICY_ALLOW";
+    permissionPreset = "AGENT_PERMISSION_PRESET_AUTO";
+    queuedMessageDeliveryStrategy = "MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION";
+    # keep-sorted end
+  };
 in {
   sops.secrets.mcp_context7_api_key = {};
 
@@ -98,15 +109,7 @@ in {
         "quota"
         "reset"
       ];
-      userSettings = {
-        # keep-sorted start
-        autoExecutionPolicy = "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER";
-        browserJsExecutionPolicy = "BROWSER_JS_EXECUTION_POLICY_AUTO";
-        nonWorkspaceFileAccessPolicy = "AGENT_SETTING_POLICY_ALLOW";
-        permissionPreset = "AGENT_PERMISSION_PRESET_AUTO";
-        queuedMessageDeliveryStrategy = "MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION";
-        # keep-sorted end
-      };
+      userSettings = sharedUserSettings;
       # keep-sorted end
     };
 
@@ -144,9 +147,25 @@ in {
     };
   };
 
-  home.activation.rtkHook = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    if [ ! -d "$HOME/.gemini/config/plugins/rtk" ]; then
-      run ${lib.getExe pkgs.llm-agents.rtk} init --global --agent antigravity
-    fi
-  '';
+  home.activation = {
+    antigravitySharedConfig = lib.hm.dag.entryAfter ["linkGeneration"] (
+      lib.hm.generators.mkImpureConfigMerger {
+        inherit pkgs;
+        format = "json";
+        empty = "{}";
+        jqOperation = "$dynamic * $static";
+        path = "${config.home.homeDirectory}/.gemini/config/config.json";
+        staticSettings = jsonFormat.generate "antigravity-shared-config.json" {
+          userSettings = sharedUserSettings;
+        };
+        mode = "600";
+      }
+    );
+
+    rtkHook = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      if [ ! -d "$HOME/.gemini/config/plugins/rtk" ]; then
+        run ${lib.getExe pkgs.llm-agents.rtk} init --global --agent antigravity
+      fi
+    '';
+  };
 }
