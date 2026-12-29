@@ -89,6 +89,14 @@ in {
       ignoreDups = true;
       ignoreSpace = true;
     };
+    oh-my-zsh = {
+      enable = true;
+      plugins = [
+        "extract"
+        "git"
+        "sudo"
+      ];
+    };
     plugins = [
       {
         name = "fzf-tab";
@@ -112,17 +120,11 @@ in {
       zle -N _expand_dots
       bindkey "." _expand_dots
 
-      # Load individual oh-my-zsh plugin scripts directly instead of oh-my-zsh.sh
-      source ${pkgs.oh-my-zsh}/share/oh-my-zsh/lib/git.zsh
-      source ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/git/git.plugin.zsh
-
       source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
       _load_gh_env() {
         ${envInit}
       }
       zsh-defer _load_gh_env
-      zsh-defer source ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/sudo/sudo.plugin.zsh
-      zsh-defer source ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/extract/extract.plugin.zsh
       zsh-defer source ${pkgs.zsh-autopair}/share/zsh/zsh-autopair/autopair.zsh
       zsh-defer source ${pkgs.zsh-forgit}/share/zsh/zsh-forgit/forgit.plugin.zsh
       zsh-defer source ${pkgs.zsh-you-should-use}/share/zsh/plugins/you-should-use/you-should-use.plugin.zsh
