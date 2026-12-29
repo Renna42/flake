@@ -70,7 +70,7 @@
             "editor.defaultFormatter" = "foxundermoon.shell-format";
           };
           "[python]" = {
-            "editor.defaultFormatter" = "ms-python.black-formatter";
+            "editor.defaultFormatter" = "charliermarsh.ruff";
             "editor.tabSize" = 4;
           };
           "[shellscript]" = {
@@ -153,7 +153,6 @@
           "gopls" = {
             "ui.semanticTokens" = true;
           };
-          "isort.args" = ["--profile" "black"];
           "javascript.suggest.paths" = false;
           "json.schemaDownload.trustedDomains" = {
             "https://schemastore.azurewebsites.net/" = true;
@@ -190,9 +189,7 @@
             };
           };
           "prettier.tabWidth" = 2;
-          "python.analysis.diagnosticsSource" = "Pylance + Pyrefly";
-          "python.analysis.pyreflyVersion" = "${pkgs.pyrefly}/bin/pyrefly";
-          "python.languageServer" = "Pylance";
+          "python.languageServer" = "None";
           "redhat.telemetry.enabled" = false;
           "search.smartCase" = true;
           "security.workspace.trust.untrustedFiles" = "open";
@@ -251,6 +248,7 @@
         "alefragnani.project-manager"
         "astro-build.astro-vscode"
         "bradlc.vscode-tailwindcss"
+        "charliermarsh.ruff"
         "christian-kohler.path-intellisense"
         "clinyong.vscode-css-modules"
         "codezombiech.gitignore"
@@ -262,6 +260,7 @@
         "datakurre.devenv"
         "davidanson.vscode-markdownlint"
         "dbaeumer.vscode-eslint"
+        "detachhead.basedpyright"
         "dnicolson.binary-plist"
         "docker.docker"
         "donjayamanne.githistory"
@@ -291,11 +290,8 @@
         "mkhl.direnv"
         "ms-azuretools.vscode-containers"
         "ms-ceintl.vscode-language-pack-zh-hans"
-        "ms-python.black-formatter"
         "ms-python.debugpy"
-        "ms-python.isort"
         "ms-python.python"
-        "ms-python.vscode-pylance"
         "ms-python.vscode-python-envs"
         "ms-vscode-remote.remote-ssh"
         "ms-vscode-remote.remote-ssh-edit"
