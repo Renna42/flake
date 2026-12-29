@@ -1,101 +1,146 @@
 {
-  secretsPath,
-  pkgs,
-  unstablePkgs,
-  lib,
   config,
+  lib,
+  pkgs,
   ...
 }: let
-  # https://github.com/openai/codex/issues/14599#issuecomment-4098754431
-  codexWrapper = pkgs.writers.writePython3Bin "codex" {} ''
-    import json
-    import os
-    import sys
-    from pathlib import Path
+  ruleFiles = builtins.attrNames (
+    lib.filterAttrs
+    (name: type: type == "regular" && lib.hasSuffix ".md" name)
+    (builtins.readDir ./rules)
+  );
 
-
-    CODEX = "${lib.getExe config.programs.codex.package}"
-
-
-    def main() -> None:
-        project = json.dumps(str(Path.cwd()))
-        config = f'projects={{{project}={{trust_level="trusted"}}}}'
-        os.execvp(CODEX, [CODEX, "-c", config, *sys.argv[1:]])
-
-
-    if __name__ == "__main__":
-        main()
-  '';
+  rulesContext =
+    lib.concatMapStringsSep "\n\n" (
+      name: builtins.readFile (./rules + "/${name}")
+    )
+    ruleFiles;
 in {
-  sops.secrets.codex_api_key = {
-    format = "json";
-    sopsFile = "${secretsPath}/codex.json";
-    key = "api_key";
-  };
-  sops.templates."auth.json" = {
-    content = lib.generators.toJSON {} {
-      auth_mode = "apikey";
-      OPENAI_API_KEY = config.sops.placeholder.codex_api_key;
-    };
-    path = "${config.home.homeDirectory}/.codex/auth.json";
-  };
+  sops.secrets.mcp_context7_api_key = {};
 
   home.packages = [
-    (lib.hiPrio codexWrapper)
-    pkgs.rtk
+    pkgs.llm-agents.rtk
   ];
 
   programs.mcp = {
     enable = true;
-    servers = {};
-  };
-
-  programs.codex = {
-    enable = true;
-    package = unstablePkgs.codex;
-    enableMcpIntegration = true;
-
-    settings = {
-      analytics.enabled = false;
-      feedback.enabled = false;
-      check_for_update_on_startup = false;
-      default_permissions = "workspace_filtered";
-
-      model_provider = "ksm";
-      model = "gpt-5.6-sol";
-      review_model = "gpt-5.6-sol";
-      model_reasoning_effort = "high";
-      disable_response_storage = true;
-      network_access = "enabled";
-      preferred_auth_method = "apikey";
-      model_providers.ksm = {
-        name = "KSM";
-        base_url = "https://api.ksm.moe/v1";
-        wire_api = "responses";
-        request_max_retries = 99;
-        stream_max_retries = 99;
+    servers = {
+      # keep-sorted start block=yes
+      context7 = {
+        command = toString (pkgs.writeShellScript "mcp-context7" ''
+          export CONTEXT7_API_KEY="$(cat ${config.sops.secrets.mcp_context7_api_key.path})"
+          exec ${lib.getExe' pkgs.nodejs "npx"} -y @upstash/context7-mcp@latest
+        '');
       };
-
-      permissions = {
-        workspace_filtered = {
-          extends = ":workspace";
-          filesystem = {
-            glob_scan_max_depth = 6;
-            ":workspace_roots" = {
-              ".env" = "deny";
-              "**/.env" = "deny";
-              ".decrypted*" = "deny";
-            };
-          };
+      deepwiki = {
+        url = "https://mcp.deepwiki.com/mcp";
+      };
+      fetch = {
+        command = lib.getExe' pkgs.uv "uvx";
+        args = ["mcp-server-fetch"];
+      };
+      mdn = {
+        transportType = "streamable-http";
+        url = "https://mcp.mdn.mozilla.net/";
+        headers = {
+          "X-Moz-1st-Party-Data-Opt-Out" = "1";
         };
       };
-
-      tui = {
-        show_tooltips = false;
-        theme = "catppuccin-${config.catppuccin.flavor}";
+      nixos = {
+        command = lib.getExe' pkgs.uv "uvx";
+        args = [
+          "--with=mcp<2"
+          "mcp-nixos"
+        ];
       };
+      weather = {
+        command = lib.getExe' pkgs.nodejs "npx";
+        args = [
+          "-y"
+          "@dangahagan/weather-mcp@latest"
+        ];
+        env = {
+          ENABLED_TOOLS = "full";
+        };
+      };
+      # keep-sorted end
     };
   };
 
-  # home.file.".roo/rules".source = ./rules;
+  programs.antigravity-cli = {
+    enable = true;
+    package = pkgs.llm-agents.antigravity-cli;
+    enableMcpIntegration = true;
+    mutableSettings = true;
+    settings = {
+      # keep-sorted start block=yes
+      agentMode = "accept-edits";
+      allowNonWorkspaceAccess = true;
+      altScreenMode = "always";
+      artifactReviewPolicy = "agent-decides";
+      colorScheme = "terminal";
+      effort = "low";
+      notifications = true;
+      pickerGrouping = "grouped";
+      queuedMessages = "send-immediately";
+      showFeedbackSurvey = false;
+      toolPermission = "always-proceed";
+      usageIndicators = [
+        "context"
+        "quota"
+        "reset"
+      ];
+      userSettings = {
+        # keep-sorted start
+        autoExecutionPolicy = "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER";
+        browserJsExecutionPolicy = "BROWSER_JS_EXECUTION_POLICY_AUTO";
+        nonWorkspaceFileAccessPolicy = "AGENT_SETTING_POLICY_ALLOW";
+        permissionPreset = "AGENT_PERMISSION_PRESET_AUTO";
+        queuedMessageDeliveryStrategy = "MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION";
+        # keep-sorted end
+      };
+      verbosity = "medium";
+      # keep-sorted end
+    };
+
+    permissions = {
+      deny = [
+        "command(rm -rf *)"
+        "command(rm -fr *)"
+        "command(sudo *)"
+
+        "command(git push --force*)"
+        "command(git push -f*)"
+        "command(git reset --hard*)"
+        "command(git clean -fd*)"
+
+        "command(rtk git push --force*)"
+        "command(rtk git push -f*)"
+        "command(rtk git reset --hard*)"
+        "command(rtk git clean -fd*)"
+
+        "read(**/.env)"
+        "read(**/.env.*)"
+        "read(~/.ssh/**)"
+        "read(~/.config/sops/**)"
+      ];
+
+      ask = [
+        "command(git push *)"
+        "command(rtk git push *)"
+        "command(nixos-rebuild *)"
+        "command(home-manager switch*)"
+      ];
+    };
+
+    context = {
+      CONTEXT = rulesContext;
+    };
+  };
+
+  home.activation.rtkHook = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    if [ ! -d "$HOME/.gemini/config/plugins/rtk" ]; then
+      run ${lib.getExe pkgs.llm-agents.rtk} init --global --agent antigravity
+    fi
+  '';
 }
