@@ -6,6 +6,9 @@ stdenvNoCC.mkDerivation {
   inherit (sources.rime-zhwiki) pname version src;
 
   dontUnpack = true;
+  dontConfigure = true;
+  dontBuild = true;
+
   installPhase = ''
     runHook preInstall
 

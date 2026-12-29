@@ -1,10 +1,27 @@
 {
+  formats,
   lib,
   linkFarm,
   writeText,
-  sansSerifFont ? "Noto Sans CJK SC",
+  sansSerifFont ? "HarmonyOS Sans SC",
   monospaceFont ? "Maple Mono Normal NF CN",
+  squirrelColorScheme ? {
+    name = "Catppuccin Macchiato";
+    back_color = "0x261918";
+    border_color = "0x30201E";
+    text_color = "0xF5D3CA";
+    label_color = "0x78605B";
+    candidate_text_color = "0xF5D3CA";
+    hilited_back_color = "0xF6A0C6";
+    hilited_candidate_text_color = "0x3A2724";
+    hilited_candidate_label_color = "0x4F3A36";
+    hilited_text_color = "0x95DAA6";
+    hilited_comment_text_color = "0x4F3A36";
+    comment_text_color = "0x78605B";
+  },
 }: let
+  yaml = formats.yaml {};
+
   makeDict = name: dicts: ''
     # Rime dictionary
     # encoding: utf-8
@@ -19,14 +36,14 @@
     ...
   '';
 in
-  linkFarm "rime-renna-custom" (lib.mapAttrs writeText {
-    "share/rime-data/default.custom.yaml" = builtins.toJSON {
+  linkFarm "rime-renna-custom" {
+    "share/rime-data/default.custom.yaml" = yaml.generate "default.custom.yaml" {
       patch = {
         schema_list = [{schema = "rime_mint";}];
       };
     };
 
-    "share/rime-data/rime_mint.custom.yaml" = builtins.toJSON {
+    "share/rime-data/rime_mint.custom.yaml" = yaml.generate "rime_mint.custom.yaml" {
       patch = {
         "grammar/language" = "wanxiang-lts-zh-hans";
         "grammar/collocation_max_length" = 8;
@@ -46,31 +63,32 @@ in
       };
     };
 
-    "share/rime-data/rime_mint.custom.dict.yaml" = makeDict "rime_mint.custom" [
-      "dicts/custom_renna"
-      "dicts/canton_places"
-      "dicts/CustomPinyinDictionary"
-      "dicts/moe"
-      "dicts/zhwiki"
-      "dicts/rime_mint.chars"
-      "dicts/rime_mint.base"
-      "dicts/rime_mint.correlation"
-      "dicts/rime_mint.compatible"
-      "dicts/rime_mint.ext"
-      "dicts/other_kaomoji"
-      "dicts/rime_ice.others"
-    ];
+    "share/rime-data/rime_mint.custom.dict.yaml" = writeText "rime_mint.custom.dict.yaml" (
+      makeDict "rime_mint.custom" [
+        "dicts/custom_renna"
+        "dicts/canton_places"
+        "dicts/CustomPinyinDictionary"
+        "dicts/moe"
+        "dicts/zhwiki"
+        "dicts/rime_mint.chars"
+        "dicts/rime_mint.base"
+        "dicts/rime_mint.correlation"
+        "dicts/rime_mint.compatible"
+        "dicts/rime_mint.ext"
+        "dicts/other_kaomoji"
+        "dicts/rime_ice.others"
+      ]
+    );
 
-    "share/rime-data/dicts/custom_renna.dict.yaml" = builtins.readFile ./custom_renna.dict.yaml;
+    "share/rime-data/dicts/custom_renna.dict.yaml" = ./custom_renna.dict.yaml;
+    "share/rime-data/dicts/canton_places.dict.yaml" = ./canton_places.dict.yaml;
 
-    "share/rime-data/dicts/canton_places.dict.yaml" = builtins.readFile ./canton_places.dict.yaml;
-
-    "share/rime-data/squirrel.custom.yaml" = builtins.toJSON {
+    "share/rime-data/squirrel.custom.yaml" = yaml.generate "squirrel.custom.yaml" {
       patch = {
         style = {
           inline_preedit = true;
-          color_scheme = "catppuccin_macchiato";
-          color_scheme_dark = "catppuccin_macchiato";
+          color_scheme = "stylix";
+          color_scheme_dark = "stylix";
           candidate_list_layout = "linear";
 
           candidate_format = "%c %@ ";
@@ -87,26 +105,12 @@ in
           comment_font_face = sansSerifFont;
         };
         preset_color_schemes = {
-          catppuccin_macchiato = {
-            name = "Catppuccin Macchiato";
-
-            back_color = "0x261918"; # 候选条背景色 Crust
-            border_color = "0x30201E"; # 边框色 Mantle
-            text_color = "0xE0C0B8"; # 拼音行文字颜色 Subtext1
-            label_color = "0xCBADA5"; # 预选栏编号颜色 Subtext0
-            candidate_text_color = "0xF5D3CA"; # 预选项文字颜色 Text
-            hilited_back_color = "0xF6A0C6"; # 第一候选项背景背景色 Mauve
-            hilited_candidate_text_color = "0x3A2724"; # 第一候选项文字颜色 Base
-            hilited_candidate_label_color = "0x4F3A36"; # 第一候选项编号颜色 Surface0
-            hilited_text_color = "0x70B558"; # 高亮拼音 (需要开启内嵌编码) Surface2
-            hilited_comment_text_color = "0x4F3A36"; # 注解文字高亮 Surface2
-            comment_text_color = "0x70B558"; # 拼音等提示文字颜色 Surface0
-          };
+          stylix = squirrelColorScheme;
         };
       };
     };
 
-    "share/rime-data/weasel.custom.yaml" = builtins.toJSON {
+    "share/rime-data/weasel.custom.yaml" = yaml.generate "weasel.custom.yaml" {
       patch = {
         show_notifications = false;
         style = {
@@ -124,5 +128,5 @@ in
     };
 
     # placeholder
-    "share/rime-data/essay.txt" = "";
-  })
+    "share/rime-data/essay.txt" = writeText "essay.txt" "";
+  }
