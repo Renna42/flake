@@ -3,7 +3,9 @@
     fromTap = tap: map (pkg: "${tap}/${pkg}");
   in {
     enable = true;
+    enableBashIntegration = true;
     enableFishIntegration = true;
+    enableZshIntegration = true;
 
     onActivation = {
       autoUpdate = false;

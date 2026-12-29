@@ -18,10 +18,7 @@ in {
       knownUsers = [username];
     };
 
-    stylix = {
-      enable = true;
-      base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-macchiato.yaml";
-    };
+    stylix.enable = true;
 
     home-manager = {
       sharedModules = [

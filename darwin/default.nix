@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  unstablePkgs,
   hostname,
   ...
 }: {
@@ -11,11 +12,6 @@
     ./kache.nix
 
     ./renna.nix
-  ];
-
-  environment.systemPackages = with pkgs; [
-    git
-    openssh
   ];
 
   renna = {
@@ -50,7 +46,19 @@
     fish
   ];
 
-  services.tailscale.enable = true;
+  services.tailscale = {
+    enable = true;
+    package = unstablePkgs.tailscale;
+  };
+
+  services.jankyborders = {
+    enable = true;
+    hidpi = true;
+    style = "round";
+    width = 4.0;
+    blur_radius = 4.0;
+    whitelist = ["kitty"];
+  };
 
   environment.etc."nsmb.conf".text = ''
     [default]

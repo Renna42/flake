@@ -30,7 +30,7 @@
 
     ./apps/android.nix
     ./apps/media-tools.nix
-    ./apps/shell-utils.nix
+    ./apps/shell-utils
   ];
 
   home.packages = with pkgs; [

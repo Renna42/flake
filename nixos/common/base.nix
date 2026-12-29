@@ -12,23 +12,14 @@
   environment.systemPackages = with pkgs; [
     # keep-sorted start
     binutils
-    curl
-    dnsutils
-    file
-    git
     gptfdisk
-    htop
-    inetutils
     iw
     killall
     lshw
     net-tools
     pciutils
-    pv
     tldr
     usbutils
-    vim
-    wget
     # keep-sorted end
   ];
 

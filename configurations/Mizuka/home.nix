@@ -33,7 +33,7 @@
       ../../home/apps/android.nix
       ../../home/apps/game.nix
       ../../home/apps/media-tools.nix
-      ../../home/apps/shell-utils.nix
+      ../../home/apps/shell-utils
 
       {
         renna.syncthing.rime = true;

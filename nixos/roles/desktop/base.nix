@@ -3,9 +3,7 @@
   hostname,
   ...
 }: {
-  imports = [
-    ../../gui/stylix.nix
-  ];
+  stylix.enable = true;
 
   networking = {
     hostName = hostname;
