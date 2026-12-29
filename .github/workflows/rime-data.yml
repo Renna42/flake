@@ -2,6 +2,7 @@ name: Build rime-data
 
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     branches: [main]
     paths:
@@ -13,7 +14,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -21,8 +22,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_call' && 'main' || github.sha }}
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         env:
           NIX_INSTALLER_DIAGNOSTIC_ENDPOINT: ""
@@ -70,9 +74,10 @@ jobs:
           HASH: ${{ steps.nix-hash.outputs.hash }}
         run: |
           BUILD_DATE=$(date -u '+%Y-%m-%d %H:%M:%S UTC')
+          COMMIT_SHA=$(git rev-parse HEAD)
           NOTES=$(cat <<EOF
           - **Nix Hash:** \`$HASH\`
-          - **Commit:** $GITHUB_SHA
+          - **Commit:** $COMMIT_SHA
           - **Build Date:** $BUILD_DATE
           EOF
           )

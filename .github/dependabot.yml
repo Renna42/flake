@@ -4,7 +4,19 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-  - package-ecosystem: github-actions
+    commit-message:
+      prefix: "flake"
+    groups:
+      nix-inputs:
+        patterns:
+          - "*"
+  - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: weekly
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -16,6 +16,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
@@ -31,7 +32,33 @@ jobs:
         with:
           send-statistics: false
 
-      - name: Check formatting
-        run: nix build .#checks.x86_64-linux.treefmt --no-link
-      - name: Check flat-flake
-        run: nix build .#checks.x86_64-linux.flat-flake --no-link
+      - name: Run checks
+        run: |
+          nix build --no-link \
+            .#checks.x86_64-linux.pre-commit \
+            .#checks.x86_64-linux.flat-flake \
+            .#checks.x86_64-linux.deploy-schema
+
+      - name: Evaluate packages
+        run: nix eval --json .#packages.x86_64-linux --apply builtins.attrNames > /dev/null
+
+  check-darwin:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        env:
+          NIX_INSTALLER_DIAGNOSTIC_ENDPOINT: ""
+        with:
+          determinate: false
+      - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+        with:
+          diagnostic-endpoint: ""
+          use-flakehub: false
+
+      - name: Evaluate darwin configuration
+        run: nix eval --raw .#darwinConfigurations.Schwarzschild.system.drvPath > /dev/null
+
+      - name: Evaluate packages
+        run: nix eval --json .#packages.aarch64-darwin --apply builtins.attrNames > /dev/null

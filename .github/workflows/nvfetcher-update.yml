@@ -16,6 +16,9 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
@@ -39,7 +42,7 @@ jobs:
           github = "$GITHUB_TOKEN"
           EOF
 
-          nix develop -c nvfetcher --keyfile "$KEYFILE"
+          nix run --inputs-from . nixpkgs#nvfetcher -- --keyfile "$KEYFILE"
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
@@ -52,23 +55,33 @@ jobs:
           delete-branch: true
 
       - name: Enable auto-merge or merge immediately
+        id: merge
         if: steps.cpr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
         run: |
+          echo "merged=false" >> "$GITHUB_OUTPUT"
+
           for i in 1 2 3; do
-            STATUS=$(gh pr view "$PR_NUMBER" --json mergeStateStatus --jq '.mergeStateStatus')
+            STATUS="UNKNOWN"
+            for _ in 1 2 3; do
+              STATUS=$(gh pr view "$PR_NUMBER" --json mergeStateStatus --jq '.mergeStateStatus')
+              [ "$STATUS" != "UNKNOWN" ] && break
+              sleep 5
+            done
             echo "Attempt $i — PR #$PR_NUMBER mergeStateStatus: $STATUS"
 
             if [ "$STATUS" = "CLEAN" ]; then
               if gh pr merge --rebase "$PR_NUMBER"; then
+                echo "merged=true" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
-            else
-              if gh pr merge --auto --rebase "$PR_NUMBER"; then
-                exit 0
-              fi
+            elif gh pr merge --auto --rebase "$PR_NUMBER"; then
+              exit 0
+            elif gh pr merge --rebase "$PR_NUMBER"; then
+              echo "merged=true" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
 
             echo "Merge attempt $i failed; rebasing branch and retrying in 10s..."
@@ -76,3 +89,10 @@ jobs:
             sleep 10
           done
           exit 1
+
+  rime-data:
+    needs: update
+    if: needs.update.outputs.merged == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/rime-data.yml
