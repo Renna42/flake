@@ -26,6 +26,15 @@
     queuedMessageDeliveryStrategy = "MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION";
     # keep-sorted end
   };
+
+  antigravityPlugins = {
+    # keep-sorted start
+    android-cli-plugin = "antigravity-plugins-official";
+    github = "antigravity-plugins-official";
+    modern-web-guidance-plugin = "antigravity-plugins-official";
+    obsidian = "antigravity-plugins-partners";
+    # keep-sorted end
+  };
 in {
   sops.secrets.mcp_context7_api_key = {};
 
@@ -91,23 +100,38 @@ in {
     settings = {
       # keep-sorted start block=yes
       agentMode = "accept-edits";
+      agentViewOnStart = true;
       allowNonWorkspaceAccess = true;
       altScreenMode = "always";
       artifactReviewPolicy = "agent-decides";
       effort = "low";
+      historySize = -1;
       notifications = true;
+      orchestrator = {
+        executor = "gemini-helium-high";
+        planner = "gemini-4-neon-high";
+      };
       pickerGrouping = "grouped";
       queuedMessages = "send-immediately";
+      runningLightSpeed = "fast";
+      sharedServer = "auto-start";
       showFeedbackSurvey = false;
+      showThinking = true;
+      showTips = false;
       statusLine = {
         command = "${lib.getExe pkgs.renna.agy-hud} statusline";
+        type = "command";
       };
       toolPermission = "always-proceed";
+      trustedWorkspaces = [
+        "${config.home.homeDirectory}/flake"
+      ];
       usageIndicators = [
         "context"
         "quota"
         "reset"
       ];
+      useTerminalCursor = true;
       userSettings = sharedUserSettings;
       # keep-sorted end
     };
@@ -136,6 +160,7 @@ in {
       ask = [
         "command(git push)"
         "command(rtk git push)"
+        "command(darwin-rebuild)"
         "command(nixos-rebuild)"
         "command(home-manager switch)"
       ];
@@ -147,6 +172,17 @@ in {
   };
 
   home.activation = {
+    antigravityPlugins = lib.hm.dag.entryAfter ["writeBoundary"] (
+      lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (name: marketplace: ''
+          if [ ! -d "$HOME/.gemini/config/plugins/${name}" ]; then
+            run ${lib.getExe pkgs.llm-agents.antigravity-cli} plugin install "${name}@${marketplace}"
+          fi
+        '')
+        antigravityPlugins
+      )
+    );
+
     antigravitySharedConfig = lib.hm.dag.entryAfter ["linkGeneration"] (
       lib.hm.generators.mkImpureConfigMerger {
         inherit pkgs;
