@@ -58,10 +58,6 @@ in {
           "mcp-nixos"
         ];
       };
-      vercel = {
-        transportType = "streamable-http";
-        url = "https://mcp.vercel.com";
-      };
       weather = {
         command = lib.getExe' pkgs.nodejs "npx";
         args = [
