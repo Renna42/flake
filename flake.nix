@@ -239,21 +239,15 @@
     flake-parts.lib.mkFlake {inherit inputs;} (
       {
         withSystem,
-        flake-parts-lib,
         lib,
         ...
-      }: let
-        inherit (flake-parts-lib) importApply;
-        flakeModules = {
-          renna-treefmt = importApply ./flake-modules/renna-treefmt.nix {inherit (inputs) treefmt-nix;};
-          renna-git-hooks = importApply ./flake-modules/renna-git-hooks.nix {inherit (inputs) git-hooks-nix;};
-        };
-      in {
+      }: {
         imports = [
           inputs.flake-parts.flakeModules.easyOverlay
           inputs.flat-flake.flakeModules.flatFlake
-          flakeModules.renna-treefmt
-          flakeModules.renna-git-hooks
+          ./flake-modules/devshell.nix
+          ./flake-modules/git-hooks.nix
+          ./flake-modules/treefmt.nix
         ];
 
         flatFlake.config.allowed = [
@@ -283,7 +277,6 @@
         perSystem = {
           self',
           pkgs,
-          config,
           system,
           ...
         }: let
@@ -312,30 +305,6 @@
           };
 
           checks = deployLib.${system}.deployChecks self.deploy;
-
-          devShells.default = pkgs.mkShell {
-            packages = with pkgs; [
-              # keep-sorted start
-              config.treefmt.build.wrapper
-              deploy-rs
-              disko
-              jq
-              just
-              nh
-              nix
-              nix-output-monitor
-              nixd
-              nvfetcher
-              openssh
-              sops
-              ssh-to-age
-              statix
-              # keep-sorted end
-            ];
-            inherit (config.pre-commit) shellHook;
-            buildInputs = config.pre-commit.settings.enabledPackages;
-            EDITOR = "codium -w";
-          };
         };
 
         flake = {
@@ -345,6 +314,7 @@
             firefox-addons = inputs.firefox-addons.overlays.default;
             flat-flake = inputs.flat-flake.overlays.default;
             llm-agents = final: _prev: {
+              # Use upstream packages instead of overlays.shared-nixpkgs for binary cache hits
               llm-agents = inputs.llm-agents.packages.${final.stdenv.hostPlatform.system};
             };
             nix-alien = inputs.nix-alien.overlays.default;

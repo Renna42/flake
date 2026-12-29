@@ -1,5 +1,5 @@
-{treefmt-nix, ...}: {
-  imports = [treefmt-nix.flakeModule];
+{inputs, ...}: {
+  imports = [inputs.treefmt-nix.flakeModule];
 
   perSystem = {
     config,
@@ -10,16 +10,12 @@
       flakeFormatter = false;
       projectRootFile = "flake.nix";
 
-      settings = {
-        formatter.deadnix.excludes = ["**/composer2nix/**"];
-        global.excludes = [
-          "**/_sources/**"
-          "_sources/**"
-          "**/deps.nix"
-          "*.age"
-          ".decrypted~*"
-        ];
-      };
+      settings.global.excludes = [
+        "**/_sources/**"
+        "_sources/**"
+        "*.age"
+        ".decrypted*"
+      ];
 
       programs = {
         # keep-sorted start block=yes
@@ -39,8 +35,6 @@
         toml-sort.enable = true;
         # keep-sorted end
       };
-
-      settings.formatter.dos2unix.excludes = ["*.reg"];
     };
 
     formatter = pkgs.writeShellScriptBin "treefmt-auto" ''

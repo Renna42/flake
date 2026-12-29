@@ -28,7 +28,7 @@ NixOS（桌面与服务器）和 macOS（`nix-darwin`）主机，集成 `home-ma
 ├── assets/                # 静态资源文件
 ├── configurations/        # 各 NixOS 主机入口与硬件配置
 ├── darwin/                # macOS（nix-darwin）系统配置
-├── flake-modules/         # treefmt 与 git-hooks（prek）模块
+├── flake-modules/         # devShell、treefmt 与 git-hooks（prek）模块
 ├── home/                  # Home Manager 用户级配置
 ├── lib/                   # 仓库内部辅助函数
 ├── nixos/                 # NixOS 专属模块
@@ -165,7 +165,7 @@ just dryrun
 
 ### 代码风格与 Git Hooks
 
-提交时由 `flake-modules/renna-git-hooks.nix` 驱动 `prek` 自动校验：
+提交时由 `flake-modules/git-hooks.nix` 驱动 `prek` 自动校验：
 
 - **排序块**：带 `keep-sorted` 起止注释的列表或 attrset 必须保持排序一致。
 - **平台判断**：单文件内出现 2 次及以上 `stdenv.hostPlatform.is*` 时，在

@@ -1,5 +1,5 @@
-{git-hooks-nix, ...}: {
-  imports = [git-hooks-nix.flakeModule];
+{inputs, ...}: {
+  imports = [inputs.git-hooks-nix.flakeModule];
 
   perSystem = {
     config,
@@ -44,7 +44,6 @@
             ];
           };
           flynt.enable = true;
-          keep-sorted.enable = true;
           markdownlint.enable = true;
           nixf-diagnose.enable = true;
           pyupgrade.enable = true;
