@@ -79,6 +79,9 @@
           "[svelte]" = {
             "editor.defaultFormatter" = "svelte.svelte-vscode";
           };
+          "[tailwindcss]" = {
+            "editor.defaultFormatter" = "esbenp.prettier-vscode";
+          };
           "[typescript]" = {
             "editor.defaultFormatter" = "esbenp.prettier-vscode";
           };
@@ -94,8 +97,6 @@
           "[yaml]" = {
             "editor.defaultFormatter" = "redhat.vscode-yaml";
           };
-          "claudeCode.disableLoginPrompt" = true;
-          "claudeCode.preferredLocation" = "panel";
           "database-client.telemetry.usesOnlineServices" = false;
           "debug.javascript.autoAttachFilter" = "disabled";
           "diffEditor.ignoreTrimWhitespace" = false;
@@ -193,8 +194,8 @@
           "redhat.telemetry.enabled" = false;
           "search.smartCase" = true;
           "security.workspace.trust.untrustedFiles" = "open";
-          "shellcheck.executablePath" = "${lib.getBin pkgs.shellcheck}";
-          "shellformat.path" = "${lib.getBin pkgs.shfmt}";
+          "shellcheck.executablePath" = lib.getExe pkgs.shellcheck;
+          "shellformat.path" = lib.getExe pkgs.shfmt;
           "svelte.enable-ts-plugin" = true;
           "telemetry.feedback.enabled" = false;
           "telemetry.telemetryLevel" = "off";
@@ -282,7 +283,6 @@
         "keroc.hex-fmt"
         "KevinRose.vsc-python-indent"
         "llvm-vs-code-extensions.vscode-clangd"
-        "mathiasfrohlich.Kotlin"
         "matthewpi.caddyfile-support"
         "mechatroner.rainbow-csv"
         "miguelsolorio.fluent-icons"
@@ -293,14 +293,9 @@
         "ms-python.debugpy"
         "ms-python.python"
         "ms-python.vscode-python-envs"
-        "ms-vscode-remote.remote-ssh"
-        "ms-vscode-remote.remote-ssh-edit"
         "ms-vscode.cmake-tools"
         "ms-vscode.hexeditor"
         "ms-vscode.makefile-tools"
-        "ms-vscode.remote-explorer"
-        "ms-vscode.remote-repositories"
-        "ms-vscode.remote-server"
         "ms-vscode.vscode-js-profile-flame"
         "ms-vsliveshare.vsliveshare"
         "naco-siren.gradle-language"
@@ -313,7 +308,6 @@
         "rust-lang.rust-analyzer"
         "sibiraj-s.vscode-scss-formatter"
         "signageos.signageos-vscode-sops"
-        "skellock.just"
         "sumneko.lua"
         "surajbarkale.ninja"
         "svelte.svelte-vscode"
