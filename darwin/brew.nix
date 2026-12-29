@@ -49,6 +49,7 @@
         "dbeaver-community"
         "discord"
         "element"
+        "epson-print-layout"
         "etcher"
         "firefox"
         "font-harmonyos-sans-sc"
