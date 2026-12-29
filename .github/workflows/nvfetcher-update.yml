@@ -25,18 +25,21 @@ jobs:
           determinate: false
       - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
         with:
+          diagnostic-endpoint: ""
           use-flakehub: false
 
       - name: Run nvfetcher
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cat <<EOF > /tmp/keyfile.toml
+          KEYFILE=$(mktemp)
+          trap 'rm -f "$KEYFILE"' EXIT
+          cat <<EOF > "$KEYFILE"
           [keys]
           github = "$GITHUB_TOKEN"
           EOF
 
-          nix run nixpkgs#nvfetcher -- --keyfile /tmp/keyfile.toml
+          nix develop -c nvfetcher --keyfile "$KEYFILE"
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4

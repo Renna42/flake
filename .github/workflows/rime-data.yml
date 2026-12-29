@@ -3,11 +3,13 @@ name: Build rime-data
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "flake.lock"
       - "_sources/generated.json"
       - "pkgs/oh-my-rime.nix"
       - "pkgs/rime-*"
+      - "pkgs/rime-*/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,12 +30,13 @@ jobs:
           determinate: false
       - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
         with:
+          diagnostic-endpoint: ""
           use-flakehub: false
 
       - name: Calculate Nix Hash
         id: nix-hash
         run: |
-          HASH=$(nix eval --raw .#rime-data.outPath | cut -d'-' -f1 | cut -d'/' -f4)
+          HASH=$(basename "$(nix eval --raw .#rime-data.outPath)" | cut -d'-' -f1)
           echo "hash=$HASH" >> "$GITHUB_OUTPUT"
 
       - name: Check if already published

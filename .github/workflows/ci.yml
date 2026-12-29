@@ -10,6 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -29,6 +32,6 @@ jobs:
           send-statistics: false
 
       - name: Check formatting
-        run: nix fmt -- --fail-on-change --ci
+        run: nix build .#checks.x86_64-linux.treefmt --no-link
       - name: Check flat-flake
         run: nix build .#checks.x86_64-linux.flat-flake --no-link
