@@ -8,7 +8,6 @@
     ./brew.nix
     ./proxy.nix
     ./preferences.nix
-    ./kache.nix
 
     ./renna.nix
   ];

@@ -35,7 +35,6 @@
     ../../nixos/programs/evolution.nix
     ../../nixos/programs/odd.nix
     ../../nixos/programs/wireshark.nix
-    ../../nixos/programs/kache.nix
   ];
 
   environment.systemPackages = with pkgs;
