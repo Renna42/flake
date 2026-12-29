@@ -275,6 +275,7 @@
         "GitHub.vscode-github-actions"
         "GitHub.vscode-pull-request-github"
         "golang.go"
+        "Google.google-antigravity"
         "IBM.output-colorizer"
         "JHeilingbrunner.vscode-gnupg-tool"
         "jnoortheen.nix-ide"
