@@ -4,9 +4,15 @@
   pkgs,
   ...
 }: let
-  commonShellAliases = {
+  dtCopy =
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then "pbcopy"
+    else "${pkgs.wl-clipboard}/bin/wl-copy";
+
+  shellAliases = {
     # keep-sorted start
     co = "codium .";
+    dt = "${pkgs.coreutils}/bin/date --iso-8601=seconds | tee /dev/stderr | ${dtCopy}";
     icat = "kitten icat";
     issh = "kitten ssh";
     nvfetcher = "nvfetcher -k ${config.sops.templates."nvchecker-keys.toml".path}";
@@ -14,18 +20,17 @@
     # keep-sorted end
   };
 
-  dtCopy =
-    if pkgs.stdenv.hostPlatform.isDarwin
-    then "pbcopy"
-    else "${pkgs.wl-clipboard}/bin/wl-copy";
+  # Aliases from fishPlugins.plugin-git that differ from oh-my-zsh's git plugin
+  zshGitAliases = {
+    "gclean!" = "git clean -dfx";
+    gcod = "git checkout $(git_develop_branch)";
+    gcom = "git checkout $(git_main_branch)";
+    "gp!" = "git push --force-with-lease";
+    gup = "git pull --rebase";
+    gupa = "git pull --rebase --autostash";
+  };
 
-  posixShellAliases =
-    commonShellAliases
-    // {
-      dt = "${pkgs.coreutils}/bin/date --iso-8601=seconds | tee /dev/stderr | ${dtCopy}";
-    };
-
-  posixEnvInit = ''
+  envInit = ''
     GITHUB_TOKEN="$(gh auth token 2>/dev/null || true)"
     if [ -n "$GITHUB_TOKEN" ]; then
       export GITHUB_TOKEN
@@ -40,44 +45,19 @@
     export GITHUB_TOKEN_CMD="gh auth token"
   '';
 in {
+  home.packages = [
+    pkgs.nix-zsh-completions
+    pkgs.zsh-forgit
+  ];
+
   programs.starship = {
     enable = true;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
     enableTransience = true;
   };
 
   home.file."${config.xdg.configHome}/starship.toml".source = lib.mkForce ./starship.toml;
-
-  programs.fish = {
-    enable = true;
-    plugins = map (x: {inherit (x) name src;}) (
-      with pkgs.fishPlugins; [
-        plugin-git
-        fzf-fish
-        puffer
-      ]
-    );
-    interactiveShellInit = ''
-      set GITHUB_TOKEN "$(gh auth token)"
-      # for nixpkgs-review
-      export GITHUB_TOKEN_CMD="gh auth token"
-      # for nix
-      export NIX_CONFIG="extra-access-tokens = github.com=$GITHUB_TOKEN"
-      # for nvchecker
-      export NVCHECKER_GITHUB_TOKEN="$GITHUB_TOKEN"
-      # for homebrew
-      export HOMEBREW_GITHUB_API_TOKEN="$GITHUB_TOKEN"
-
-      ${lib.getExe pkgs.devenv} hook fish | source
-    '';
-    shellAliases =
-      commonShellAliases
-      // {
-        dt = "${pkgs.coreutils}/bin/date --iso-8601=seconds | tee /dev/stderr | fish_clipboard_copy";
-      };
-  };
 
   programs.bash = {
     enable = true;
@@ -88,9 +68,9 @@ in {
       "ignoreboth"
       "erasedups"
     ];
-    shellAliases = posixShellAliases;
+    inherit shellAliases;
     initExtra = ''
-      ${posixEnvInit}
+      ${envInit}
       eval "$(${lib.getExe pkgs.devenv} hook bash)"
     '';
   };
@@ -101,16 +81,13 @@ in {
     enableCompletion = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
+    historySubstringSearch.enable = true;
     history = {
       size = 50000;
       save = 50000;
       share = true;
       ignoreDups = true;
       ignoreSpace = true;
-    };
-    oh-my-zsh = {
-      enable = true;
-      plugins = ["git"];
     };
     plugins = [
       {
@@ -119,11 +96,12 @@ in {
         file = "share/fzf-tab/fzf-tab.plugin.zsh";
       }
     ];
-    shellAliases = posixShellAliases;
+    shellAliases = shellAliases // zshGitAliases;
     initContent = ''
-      ${posixEnvInit}
+      zstyle ':fzf-tab:complete:cd:*' fzf-preview '${lib.getExe pkgs.lsd} -1 --color=always $realpath'
+      zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview '${lib.getExe pkgs.lsd} -1 --color=always $realpath'
 
-      # Expand "..." to "../.." like fish puffer
+      # Expand "..." to "../.."
       _expand_dots() {
         if [[ $LBUFFER == *.. ]]; then
           LBUFFER+="/.."
@@ -134,7 +112,21 @@ in {
       zle -N _expand_dots
       bindkey "." _expand_dots
 
-      eval "$(${lib.getExe pkgs.devenv} hook zsh)"
+      # Load individual oh-my-zsh plugin scripts directly instead of oh-my-zsh.sh
+      source ${pkgs.oh-my-zsh}/share/oh-my-zsh/lib/git.zsh
+      source ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/git/git.plugin.zsh
+
+      source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
+      _load_gh_env() {
+        ${envInit}
+      }
+      zsh-defer _load_gh_env
+      zsh-defer source ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/sudo/sudo.plugin.zsh
+      zsh-defer source ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/extract/extract.plugin.zsh
+      zsh-defer source ${pkgs.zsh-autopair}/share/zsh/zsh-autopair/autopair.zsh
+      zsh-defer source ${pkgs.zsh-forgit}/share/zsh/zsh-forgit/forgit.plugin.zsh
+      zsh-defer source ${pkgs.zsh-you-should-use}/share/zsh/plugins/you-should-use/you-should-use.plugin.zsh
+      zsh-defer -c 'eval "$(${lib.getExe pkgs.devenv} hook zsh)"'
     '';
   };
 }

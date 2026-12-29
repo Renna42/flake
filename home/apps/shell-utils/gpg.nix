@@ -28,7 +28,6 @@
   services.gpg-agent = {
     enable = pkgs.stdenv.hostPlatform.isLinux;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
     pinentry.package = pkgs.pinentry-qt;
   };

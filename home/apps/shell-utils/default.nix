@@ -62,7 +62,6 @@
   programs.direnv = {
     enable = true;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
     nix-direnv.enable = true;
   };
@@ -73,7 +72,6 @@
   programs.nix-index = {
     enable = true;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
     symlinkToCacheHome = true;
   };
@@ -81,14 +79,12 @@
   programs.lsd = {
     enable = true;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
   };
 
   programs.zoxide = {
     enable = true;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
   };
 
@@ -101,14 +97,12 @@
   programs.carapace = {
     enable = true;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
   };
 
   programs.vivid = {
     enable = true;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
     colorMode = "24-bit";
     activeTheme = lib.mkForce "catppuccin-${config.catppuccin.flavor}";

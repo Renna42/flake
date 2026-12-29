@@ -36,7 +36,7 @@ in {
       ];
       shell =
         if config.renna.homeManager.enable
-        then pkgs.fish
+        then pkgs.zsh
         else pkgs.bashInteractive;
       initialHashedPassword = "$y$j9T$KHYs8lBhE5S.gupM7N/QE/$zurxi/XMT5n6aACZu9tz3RBLBQ6Ge/eCUwODOjRMqe0";
       openssh.authorizedKeys.keys = [

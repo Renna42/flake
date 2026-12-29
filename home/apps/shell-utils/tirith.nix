@@ -3,7 +3,6 @@
     enable = true;
     package = pkgs.unstable.tirith;
     enableBashIntegration = true;
-    enableFishIntegration = true;
     enableZshIntegration = true;
     # https://github.com/sheeki03/tirith/blob/main/crates/tirith/assets/policy_templates/individual.yaml
     policy = {

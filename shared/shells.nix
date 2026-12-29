@@ -19,17 +19,10 @@ in {
     histSize = 50000;
   };
 
-  programs.fish = {
-    enable = true;
-    useBabelfish = true;
-    shellInit = "set -g fish_greeting";
-  };
-
   environment = {
     shells = with pkgs; [
       bashInteractive
       zsh
-      fish
     ];
     variables = {
       PAGER = "moor";

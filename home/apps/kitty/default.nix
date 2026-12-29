@@ -31,7 +31,6 @@ in {
     enableGitIntegration = true;
     shellIntegration = {
       enableBashIntegration = true;
-      enableFishIntegration = true;
       enableZshIntegration = true;
     };
 

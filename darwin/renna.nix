@@ -13,7 +13,7 @@ in {
         home = "/Users/${username}";
         description = "Renna Z.";
         uid = 501;
-        shell = pkgs.fish;
+        shell = pkgs.zsh;
       };
       knownUsers = [username];
     };
