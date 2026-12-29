@@ -7,6 +7,7 @@
     devShells.default = pkgs.mkShell {
       packages = with pkgs; [
         # keep-sorted start
+        alejandra
         config.treefmt.build.wrapper
         deploy-rs
         disko

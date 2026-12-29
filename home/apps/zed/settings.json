@@ -52,7 +52,7 @@
     "Nix": {
       "formatter": {
         "external": {
-          "command": "alejandra"
+          "command": "nixfmt"
         }
       },
       "language_servers": ["nixd", "!nil", "..."]

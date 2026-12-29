@@ -3,40 +3,34 @@
   "explorer.excludeGitIgnore": true,
   "nix.enableLanguageServer": true,
   "nix.serverPath": "nixd",
+  "nix.formatterPath": "alejandra",
   "nix.serverSettings": {
     "nixd": {
       "nixpkgs": {
-        "expr": "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.Mizuka.pkgs"
+        "expr": "let l = builtins.getFlake (builtins.toString ./.); f = (import ./flake.nix).outputs (l.inputs // { self = l // f; }); in if builtins.currentSystem == \"aarch64-darwin\" then f.darwinConfigurations.Schwarzschild.pkgs else f.nixosConfigurations.Mizuka.pkgs"
       },
       "formatting": {
         "command": ["alejandra"]
       },
       "options": {
         "nixos": {
-          "expr": "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.Mizuka.options"
+          "expr": "let l = builtins.getFlake (builtins.toString ./.); f = (import ./flake.nix).outputs (l.inputs // { self = l // f; }); in f.nixosConfigurations.Mizuka.options"
         },
-        "darwin": {
-          "expr": "(builtins.getFlake (builtins.toString ./.)).darwinConfigurations.Schwarzschild.options"
+        "nix-darwin": {
+          "expr": "let l = builtins.getFlake (builtins.toString ./.); f = (import ./flake.nix).outputs (l.inputs // { self = l // f; }); in f.darwinConfigurations.Schwarzschild.options"
         },
         "home-manager": {
-          "expr": "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.Mizuka.options.home-manager.users.type.getSubOptions []"
+          "expr": "let l = builtins.getFlake (builtins.toString ./.); f = (import ./flake.nix).outputs (l.inputs // { self = l // f; }); in (if builtins.currentSystem == \"aarch64-darwin\" then f.darwinConfigurations.Schwarzschild else f.nixosConfigurations.Mizuka).options.home-manager.users.type.getSubOptions []"
         },
         "flake-parts": {
-          "expr": "(builtins.getFlake (builtins.toString ./.)).debug.options"
+          "expr": "let l = builtins.getFlake (builtins.toString ./.); f = (import ./flake.nix).outputs (l.inputs // { self = l // f; }); in f.debug.options"
         },
-        "flake-parts-perSystem": {
-          "expr": "(builtins.getFlake (builtins.toString ./.)).currentSystem.options"
+        "flake-parts-per-system": {
+          "expr": "let l = builtins.getFlake (builtins.toString ./.); f = (import ./flake.nix).outputs (l.inputs // { self = l // f; }); in f.currentSystem.options"
         }
       }
     }
   },
-  "nix.hiddenLanguageServerErrors": [
-    "textDocument/definition",
-    "textDocument/codeAction",
-    "textDocument/documentSymbol",
-    "textDocument/inlayHint",
-    "textDocument/documentLink"
-  ],
   "files.associations": {
     "idapro.hexlic": "json"
   }

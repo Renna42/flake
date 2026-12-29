@@ -1,9 +1,12 @@
 {pkgs, ...}: {
   home.packages = with pkgs; [
-    nixd
+    # keep-sorted start
     alejandra
+    flat-flake
+    nixd
+    nixfmt-rs
     nixfmt-tree
     nvfetcher
-    flat-flake
+    # keep-sorted end
   ];
 }

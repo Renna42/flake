@@ -1,18 +1,8 @@
 {
-  config,
   lib,
   pkgs,
-  hostname,
   ...
-}: let
-  flake = "(builtins.getFlake \"${config.home.homeDirectory}/flake\")";
-  osConfigurations =
-    if pkgs.stdenv.hostPlatform.isDarwin
-    then "darwinConfigurations"
-    else "nixosConfigurations";
-  currentHost = "${flake}.${osConfigurations}.${hostname}";
-  firstHostOf = attr: "(builtins.head (builtins.attrValues ${flake}.${attr}))";
-in {
+}: {
   programs.vscodium.profiles.default.userSettings = {
     # keep-sorted start block=yes
     "[astro]" = {
@@ -124,7 +114,7 @@ in {
       MD026 = false;
     };
     "nix.enableLanguageServer" = true;
-    "nix.formatterPath" = "alejandra";
+    "nix.formatterPath" = "nixfmt";
     "nix.hiddenLanguageServerErrors" = [
       "textDocument/definition"
       "textDocument/codeAction"
@@ -135,28 +125,8 @@ in {
     "nix.serverPath" = "nixd";
     "nix.serverSettings" = {
       "nixd" = {
-        "nixpkgs" = {
-          "expr" = "${currentHost}.pkgs";
-        };
         "formatting" = {
-          "command" = ["alejandra"];
-        };
-        "options" = {
-          "nixos" = {
-            "expr" = "${firstHostOf "nixosConfigurations"}.options";
-          };
-          "nix-darwin" = {
-            "expr" = "${firstHostOf "darwinConfigurations"}.options";
-          };
-          "home-manager" = {
-            "expr" = "${currentHost}.options.home-manager.users.type.getSubOptions []";
-          };
-          "flake-parts" = {
-            "expr" = "${flake}.debug.options";
-          };
-          "flake-parts-per-system" = {
-            "expr" = "${flake}.currentSystem.options";
-          };
+          "command" = ["nixfmt"];
         };
       };
     };
