@@ -56,11 +56,6 @@ in {
       ];
     };
 
-    programs.fish = lib.mkIf config.renna.homeManager.enable {
-      enable = true;
-      useBabelfish = true;
-    };
-
     home-manager = lib.mkIf config.renna.homeManager.enable {
       sharedModules = [
         inputs.catppuccin.homeModules.catppuccin

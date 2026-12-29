@@ -1,6 +1,5 @@
 {
   lib,
-  pkgs,
   unstablePkgs,
   hostname,
   ...
@@ -23,28 +22,10 @@
     computerName = hostname;
   };
 
-  security = {
-    pam.services.sudo_local = {
-      touchIdAuth = true;
-      reattach = true;
-    };
-    pki.certificateFiles = [
-      "${pkgs.dn42-cacert}/etc/ssl/certs/dn42-ca.crt"
-    ];
+  security.pam.services.sudo_local = {
+    touchIdAuth = true;
+    reattach = true;
   };
-
-  # Create /etc/zshrc that loads the nix-darwin environment
-  programs.zsh.enable = true;
-
-  programs.fish = {
-    enable = true;
-    useBabelfish = true;
-  };
-
-  environment.shells = with pkgs; [
-    zsh
-    fish
-  ];
 
   services.tailscale = {
     enable = true;

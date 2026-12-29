@@ -48,7 +48,6 @@
     devenv
     git-msgraph
     glow
-    moor
     nix-output-monitor
     nix-update
     nixpkgs-review

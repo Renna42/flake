@@ -11,6 +11,7 @@
     git
     htop
     inetutils
+    moor
     nexttrace
     nmap
     openssh

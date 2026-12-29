@@ -38,7 +38,6 @@
     fi
     # for nixpkgs-review
     export GITHUB_TOKEN_CMD="gh auth token"
-    export PAGER="moor"
   '';
 in {
   programs.starship = {
@@ -60,7 +59,6 @@ in {
         puffer
       ]
     );
-    shellInit = "set -g fish_greeting";
     interactiveShellInit = ''
       set GITHUB_TOKEN "$(gh auth token)"
       # for nixpkgs-review
@@ -71,8 +69,6 @@ in {
       export NVCHECKER_GITHUB_TOKEN="$GITHUB_TOKEN"
       # for homebrew
       export HOMEBREW_GITHUB_API_TOKEN="$GITHUB_TOKEN"
-
-      export PAGER="moor"
 
       ${lib.getExe pkgs.devenv} hook fish | source
     '';
