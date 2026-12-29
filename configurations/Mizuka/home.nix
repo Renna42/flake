@@ -1,7 +1,6 @@
 {
   assetsPath,
   pkgs,
-  unstablePkgs,
   ...
 }: {
   renna.homeManager = {
@@ -63,7 +62,7 @@
               vlc
               # keep-sorted end
             ]
-            ++ (with unstablePkgs; [
+            ++ (with pkgs.unstable; [
               # keep-sorted start case=no
               nur-xddxdd.wechat-uos-sandboxed
               podman-desktop

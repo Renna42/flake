@@ -1,9 +1,9 @@
 {
   inputs,
-  unstablePkgs,
+  pkgs,
   ...
 }: let
-  inherit (unstablePkgs) qq;
+  inherit (pkgs.unstable) qq;
 in {
   imports = [
     inputs.linuxqq-wayland-fix.homeModules.default

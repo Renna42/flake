@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  unstablePkgs,
   ...
 }: let
   mpvConfig = pkgs.sources.mpv-config.src;
@@ -11,9 +10,9 @@
 in {
   programs.mpv = {
     enable = true;
-    package = unstablePkgs.mpv.override {
+    package = pkgs.unstable.mpv.override {
       mpv-unwrapped =
-        (unstablePkgs.mpv-unwrapped.override {
+        (pkgs.unstable.mpv-unwrapped.override {
           inherit ffmpeg;
 
           cddaSupport = true;
@@ -51,7 +50,7 @@ in {
           dontVersionCheck = true;
         });
 
-      scripts = with unstablePkgs.mpvScripts; [
+      scripts = with pkgs.unstable.mpvScripts; [
         # keep-sorted start
         autosubsync-mpv
         dynamic-crop
@@ -134,7 +133,7 @@ in {
       directory-filter-types = "video,audio";
       autocreate-playlist = "same";
 
-      osd-fonts-dir = "${unstablePkgs.mpvScripts.modernz}/share/fonts/truetype";
+      osd-fonts-dir = "${pkgs.unstable.mpvScripts.modernz}/share/fonts/truetype";
 
       icc-profile-auto = true;
       inverse-tone-mapping = true;

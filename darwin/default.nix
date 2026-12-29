@@ -1,6 +1,6 @@
 {
   lib,
-  unstablePkgs,
+  pkgs,
   hostname,
   ...
 }: {
@@ -29,7 +29,7 @@
 
   services.tailscale = {
     enable = true;
-    package = unstablePkgs.tailscale;
+    package = pkgs.unstable.tailscale;
   };
 
   services.jankyborders = {

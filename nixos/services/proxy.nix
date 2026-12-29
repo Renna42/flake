@@ -1,6 +1,6 @@
 {
   lib,
-  unstablePkgs,
+  pkgs,
   config,
   secretsPath,
   ...
@@ -14,8 +14,8 @@
 
   services.mihomo = {
     enable = true;
-    package = unstablePkgs.mihomo;
-    webui = unstablePkgs.zashboard;
+    package = pkgs.unstable.mihomo;
+    webui = pkgs.unstable.zashboard;
     configFile = config.sops.secrets.mihomoConfig.path;
     tunMode = true;
     processesInfo = true;

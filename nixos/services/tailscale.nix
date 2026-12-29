@@ -1,6 +1,6 @@
 {
   config,
-  unstablePkgs,
+  pkgs,
   secretsPath,
   ...
 }: {
@@ -11,7 +11,7 @@
 
   services.tailscale = {
     enable = true;
-    package = unstablePkgs.tailscale;
+    package = pkgs.unstable.tailscale;
     disableUpstreamLogging = true;
     authKeyFile = config.sops.secrets.tailscale_authkey.path;
     extraSetFlags = [

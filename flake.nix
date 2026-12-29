@@ -212,7 +212,11 @@
     assetsPath = ./assets;
     secretsPath = ./secrets;
 
-    overlays = (nixpkgs.lib.attrValues self.overlays) ++ import ./overlays {inherit inputs;};
+    # Flake overlays (incl. easyOverlay -> pkgs.renna) + ./overlays, minus unstable to avoid recursion
+    baseOverlays =
+      (nixpkgs.lib.attrValues (removeAttrs self.overlays ["unstable"]))
+      ++ import ./overlays {inherit inputs;};
+    overlays = baseOverlays ++ [self.overlays.unstable];
     globalSpecialArgs = {
       inherit
         inputs
@@ -237,11 +241,7 @@
     deployLib = inputs.deploy-rs.lib;
   in
     flake-parts.lib.mkFlake {inherit inputs;} (
-      {
-        withSystem,
-        lib,
-        ...
-      }: {
+      {lib, ...}: {
         imports = [
           inputs.flake-parts.flakeModules.easyOverlay
           inputs.flat-flake.flakeModules.flatFlake
@@ -289,13 +289,6 @@
               permittedInsecurePackages = [];
             };
           };
-          _module.args.unstablePkgs = import inputs.nixpkgs-unstable {
-            inherit system overlays;
-            config = {
-              allowUnfree = true;
-              permittedInsecurePackages = [];
-            };
-          };
 
           legacyPackages = rennaPkgs;
           packages = lib.filterAttrs (_: lib.isDerivation) rennaPkgs;
@@ -323,6 +316,17 @@
             nix4vscode = inputs.nix4vscode.overlays.default;
             nur = inputs.nur.overlays.default;
             nur-xddxdd = inputs.nur-xddxdd.overlays.inSubTree-pinnedNixpkgs;
+            unstable = final: _prev: {
+              # Reuse baseOverlays so pkgs.unstable gets all overlays without recursion
+              unstable = import inputs.nixpkgs-unstable {
+                inherit (final.stdenv.hostPlatform) system;
+                overlays = baseOverlays;
+                config = {
+                  allowUnfree = true;
+                  permittedInsecurePackages = [];
+                };
+              };
+            };
             # keep-sorted end
           };
 
@@ -330,30 +334,27 @@
 
           nixosConfigurations =
             lib.mapAttrs (
-              hostname: machine:
-                withSystem machine.system (
-                  {unstablePkgs, ...}:
-                    nixpkgs.lib.nixosSystem {
-                      specialArgs =
-                        globalSpecialArgs
-                        // {
-                          inherit hostname unstablePkgs;
-                        };
-                      modules = [
-                        ./configurations/${hostname}
-                        ./nixos/common
-                        ./shared
-                        # keep-sorted start
-                        inputs.angrr.nixosModules.angrr
-                        inputs.disko.nixosModules.disko
-                        inputs.home-manager.nixosModules.home-manager
-                        inputs.nur-xddxdd.nixosModules.qemu-user-static-binfmt
-                        inputs.sops-nix.nixosModules.sops
-                        inputs.stylix.nixosModules.stylix
-                        # keep-sorted end
-                      ];
-                    }
-                )
+              hostname: _machine:
+                nixpkgs.lib.nixosSystem {
+                  specialArgs =
+                    globalSpecialArgs
+                    // {
+                      inherit hostname;
+                    };
+                  modules = [
+                    ./configurations/${hostname}
+                    ./nixos/common
+                    ./shared
+                    # keep-sorted start
+                    inputs.angrr.nixosModules.angrr
+                    inputs.disko.nixosModules.disko
+                    inputs.home-manager.nixosModules.home-manager
+                    inputs.nur-xddxdd.nixosModules.qemu-user-static-binfmt
+                    inputs.sops-nix.nixosModules.sops
+                    inputs.stylix.nixosModules.stylix
+                    # keep-sorted end
+                  ];
+                }
             )
             nixosMachines;
 
@@ -381,26 +382,23 @@
 
           darwinConfigurations = lib.genAttrs darwinMachines (
             hostname:
-              withSystem "aarch64-darwin" (
-                {unstablePkgs, ...}:
-                  inputs.darwin.lib.darwinSystem {
-                    specialArgs =
-                      globalSpecialArgs
-                      // {
-                        inherit hostname unstablePkgs;
-                      };
-                    modules = [
-                      ./darwin
-                      ./shared
-                      # keep-sorted start
-                      inputs.angrr.darwinModules.angrr
-                      inputs.home-manager.darwinModules.home-manager
-                      inputs.sops-nix.darwinModules.sops
-                      inputs.stylix.darwinModules.stylix
-                      # keep-sorted end
-                    ];
-                  }
-              )
+              inputs.darwin.lib.darwinSystem {
+                specialArgs =
+                  globalSpecialArgs
+                  // {
+                    inherit hostname;
+                  };
+                modules = [
+                  ./darwin
+                  ./shared
+                  # keep-sorted start
+                  inputs.angrr.darwinModules.angrr
+                  inputs.home-manager.darwinModules.home-manager
+                  inputs.sops-nix.darwinModules.sops
+                  inputs.stylix.darwinModules.stylix
+                  # keep-sorted end
+                ];
+              }
           );
         };
       }

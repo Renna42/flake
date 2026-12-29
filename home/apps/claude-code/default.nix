@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  unstablePkgs,
   ...
 }: {
   sops = {
@@ -21,7 +20,7 @@
     enable = true;
     package =
       if !pkgs.stdenv.hostPlatform.isDarwin
-      then unstablePkgs.claude-code
+      then pkgs.unstable.claude-code
       else null;
     settings = {
       hooks = {

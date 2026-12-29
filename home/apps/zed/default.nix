@@ -1,15 +1,11 @@
-{
-  pkgs,
-  unstablePkgs,
-  ...
-}: let
+{pkgs, ...}: let
   readJson = path: builtins.fromJSON (builtins.readFile path);
 in {
   programs.zed-editor = {
     enable = true;
     package =
       if !pkgs.stdenv.hostPlatform.isDarwin
-      then unstablePkgs.zed-editor
+      then pkgs.unstable.zed-editor
       else null;
     extensions = [
       # keep-sorted start

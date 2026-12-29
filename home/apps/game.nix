@@ -1,9 +1,9 @@
 {
-  unstablePkgs,
+  pkgs,
   osConfig,
   ...
 }: {
-  home.packages = with unstablePkgs; [
+  home.packages = with pkgs.unstable; [
     # keep-sorted start
     adwsteamgtk
     eden
@@ -15,11 +15,11 @@
   programs.lutris = {
     enable = true;
     steamPackage = osConfig.programs.steam.package;
-    defaultWinePackage = unstablePkgs.dwproton-bin;
+    defaultWinePackage = pkgs.unstable.dwproton-bin;
     protonPackages = [
-      unstablePkgs.dwproton-bin
+      pkgs.unstable.dwproton-bin
     ];
-    extraPackages = with unstablePkgs; [
+    extraPackages = with pkgs.unstable; [
       mangohud
     ];
   };

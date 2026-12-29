@@ -1,7 +1,7 @@
 {
   config,
   inputs,
-  unstablePkgs,
+  pkgs,
   ...
 }: {
   imports = [
@@ -12,7 +12,7 @@
 
   programs.vscodium = {
     enable = true;
-    package = unstablePkgs.vscodium;
+    package = pkgs.unstable.vscodium;
     mutableExtensionsDir = false;
     profiles.default = {
       enableUpdateCheck = false;

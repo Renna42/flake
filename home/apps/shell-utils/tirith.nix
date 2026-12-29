@@ -1,7 +1,7 @@
-{unstablePkgs, ...}: {
+{pkgs, ...}: {
   programs.tirith = {
     enable = true;
-    package = unstablePkgs.tirith;
+    package = pkgs.unstable.tirith;
     enableBashIntegration = true;
     enableFishIntegration = true;
     enableZshIntegration = true;

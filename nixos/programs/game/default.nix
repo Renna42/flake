@@ -1,7 +1,6 @@
 {
   inputs,
   pkgs,
-  unstablePkgs,
   ...
 }: {
   imports = [inputs.nix-gaming.nixosModules.platformOptimizations];
@@ -10,7 +9,7 @@
     enable = true;
     package = pkgs.steam;
     platformOptimizations.enable = true;
-    extraCompatPackages = with unstablePkgs; [
+    extraCompatPackages = with pkgs.unstable; [
       dwproton-bin
     ];
     fontPackages = with pkgs; [

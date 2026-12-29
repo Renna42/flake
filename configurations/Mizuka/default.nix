@@ -1,8 +1,4 @@
-{
-  pkgs,
-  unstablePkgs,
-  ...
-}: {
+{pkgs, ...}: {
   imports = [
     ./hardware-configuration.nix
     ./home.nix
@@ -51,7 +47,7 @@
       renna.operasucks
       renna.crossout
     ]
-    ++ (with unstablePkgs; [
+    ++ (with pkgs.unstable; [
       bitwarden-desktop
     ]);
 

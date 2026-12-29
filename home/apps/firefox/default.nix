@@ -2,7 +2,6 @@
   inputs,
   lib,
   pkgs,
-  unstablePkgs,
   ...
 }: let
   inherit (pkgs.stdenv) hostPlatform;
@@ -21,7 +20,7 @@ in {
     enable = true;
     package =
       if hostPlatform.isLinux
-      then unstablePkgs.firefox
+      then pkgs.unstable.firefox
       else null;
     languagePacks = lib.optionals hostPlatform.isLinux [
       "zh-CN"

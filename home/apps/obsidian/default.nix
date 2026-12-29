@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  unstablePkgs,
   ...
 }: let
   vaultName = "Obsidian Vault";
@@ -10,7 +9,7 @@ in {
     enable = true;
     package =
       if pkgs.stdenv.hostPlatform.isLinux
-      then unstablePkgs.obsidian
+      then pkgs.unstable.obsidian
       else null;
     cli.enable = true;
     defaultSettings = {
