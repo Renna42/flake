@@ -53,6 +53,7 @@
     "redhat.telemetry.enabled" = false;
     "search.smartCase" = true;
     "security.workspace.trust.untrustedFiles" = "open";
+    "shellcheck.disableVersionCheck" = true;
     "telemetry.feedback.enabled" = false;
     "telemetry.telemetryLevel" = "off";
     "terminal.integrated.initialHint" = false;
