@@ -49,12 +49,6 @@ in {
           enable = true;
         }
       ];
-      themes = [
-        {
-          pkg = pkgs.renna.catppuccin-obsidian;
-          enable = true;
-        }
-      ];
     };
     vaults.${vaultName} = {
       enable = true;
@@ -65,6 +59,8 @@ in {
       };
     };
   };
+
+  catppuccin.obsidian.enable = true;
 
   stylix.targets.obsidian = {
     vaultNames = [vaultName];
