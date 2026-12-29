@@ -19,6 +19,19 @@ in {
     path = "${config.home.homeDirectory}/.idapro/idapro.hexlic";
   };
 
+  programs.mcp.servers.ida = {
+    command = lib.getExe' pkgs.uv "uvx";
+    args = [
+      "--exclude-newer=1s"
+      "ida-mcp"
+      "stdio"
+      "--agent=antigravity"
+    ];
+    env = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      IDADIR = "${idaPkg}/opt/ida-pro-${idaPkg.version}";
+    };
+  };
+
   home = {
     # Only Linux has x86_64 platform
     packages = lib.optionals pkgs.stdenv.hostPlatform.isx86_64 (with pkgs; [
