@@ -6,6 +6,7 @@
       # keep-sorted start
       "https://cache.lantian.pub/lantian"
       "https://cache.nixos-cuda.org"
+      "https://cache.numtide.com"
       "https://catppuccin.cachix.org"
       "https://devenv.cachix.org"
       "https://linyinfeng.cachix.org"
@@ -20,6 +21,7 @@
       "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
       "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
       "linyinfeng.cachix.org-1:sPYQXcNrnCf7Vr7T0YmjXz5dMZ7aOKG3EqLja0xr9MM="
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
       # keep-sorted end
@@ -53,6 +55,12 @@
       url = "github:HeitorAugustoLN/betterfox-nix";
       inputs.flake-parts.follows = "flake-parts";
       inputs.import-tree.follows = "import-tree";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "systems";
+    };
+    bun2nix = {
+      url = "github:Mic92/bun2nix";
+      inputs.flake-parts.follows = "flake-parts";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.systems.follows = "systems";
     };
@@ -109,6 +117,12 @@
     linuxqq-wayland-fix = {
       url = "github:SHORiN-KiWATA/linuxqq-wayland-fix";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.bun2nix.follows = "bun2nix";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.systems.follows = "systems";
     };
     musnix = {
       url = "github:musnix/musnix";
@@ -244,6 +258,7 @@
 
         flatFlake.config.allowed = [
           # keep-sorted start block=yes
+          ["llm-agents" "nixpkgs"]
           ["nix-cachyos-kernel" "nixpkgs"]
           ["stylix" "base16" "fromYaml"]
           ["stylix" "base16"]
@@ -324,10 +339,13 @@
 
         flake = {
           overlays = {
-            # keep-sorted start
+            # keep-sorted start block=yes
             chinese-fonts-overlay = inputs.chinese-fonts-overlay.overlays.default;
             firefox-addons = inputs.firefox-addons.overlays.default;
             flat-flake = inputs.flat-flake.overlays.default;
+            llm-agents = final: _prev: {
+              llm-agents = inputs.llm-agents.packages.${final.stdenv.hostPlatform.system};
+            };
             nix-alien = inputs.nix-alien.overlays.default;
             nix-cachyos-kernel = inputs.nix-cachyos-kernel.overlays.pinned;
             nix-gaming = inputs.nix-gaming.overlays.default;
