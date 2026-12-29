@@ -5,8 +5,9 @@
   lib,
   ...
 }: let
+  inherit (pkgs.stdenv) hostPlatform;
   rimeConfig =
-    if pkgs.stdenv.hostPlatform.isDarwin
+    if hostPlatform.isDarwin
     then "Library/Rime"
     else if config.i18n.inputMethod.type == "fcitx5"
     then ".local/share/fcitx5/rime"
@@ -44,7 +45,7 @@ in {
     EOF
     fi
   '';
-  home.file.${rimeConfig} = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  home.file.${rimeConfig} = lib.mkIf hostPlatform.isDarwin {
     source = "${pkgs.renna.rime-data}/share/rime-data";
     recursive = true;
   };

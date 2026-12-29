@@ -7,7 +7,7 @@
   ...
 }: let
   profileName = "renna";
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  inherit (pkgs.stdenv) hostPlatform;
   profilePath = config.programs.firefox.profiles.${profileName}.path;
 
   rawConfigPath = config.programs.firefox.configPath;
@@ -17,12 +17,12 @@
     else "${config.home.homeDirectory}/${rawConfigPath}";
 
   profileDir =
-    if isDarwin
+    if hostPlatform.isDarwin
     then "${firefoxConfigDir}/Profiles/${profilePath}"
     else "${firefoxConfigDir}/${profilePath}";
 
   cacheDir =
-    if isDarwin
+    if hostPlatform.isDarwin
     then "${config.home.homeDirectory}/Library/Caches/Firefox/Profiles/${profilePath}"
     else "${config.xdg.cacheHome}/mozilla/firefox/${profilePath}";
 
@@ -36,11 +36,11 @@ in {
   programs.firefox = {
     enable = true;
     package =
-      if pkgs.stdenv.hostPlatform.isLinux
+      if hostPlatform.isLinux
       then unstablePkgs.firefox
       else null;
     languagePacks =
-      if pkgs.stdenv.hostPlatform.isLinux
+      if hostPlatform.isLinux
       then [
         "zh-CN"
         "en-US"

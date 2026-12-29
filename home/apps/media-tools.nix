@@ -1,4 +1,6 @@
-{pkgs, ...}: {
+{pkgs, ...}: let
+  inherit (pkgs.stdenv) hostPlatform;
+in {
   home.packages = with pkgs;
     [
       # keep-sorted start case=no
@@ -26,12 +28,12 @@
       yt-dlp
       # keep-sorted end
     ]
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    ++ lib.optionals hostPlatform.isLinux [
       mkvtoolnix
       n-m3u8dl-re # building dotnet packages on macOS too slow...
       picard
     ]
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+    ++ lib.optionals hostPlatform.isDarwin [
       mkvtoolnix-cli # already installed a GUI version with brew
       renna.qaac
     ];

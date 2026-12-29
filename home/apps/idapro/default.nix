@@ -5,6 +5,7 @@
   pkgs,
   ...
 }: let
+  inherit (pkgs.stdenv) hostPlatform;
   idaPkg = pkgs.renna.ida-pro;
   idaPython = idaPkg.python;
 in {
@@ -27,14 +28,14 @@ in {
       "stdio"
       "--agent=antigravity"
     ];
-    env = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    env = lib.optionalAttrs hostPlatform.isLinux {
       IDADIR = "${idaPkg}/opt/ida-pro-${idaPkg.version}";
     };
   };
 
   home = {
     # Only Linux has x86_64 platform
-    packages = lib.optionals pkgs.stdenv.hostPlatform.isx86_64 (with pkgs; [
+    packages = lib.optionals hostPlatform.isx86_64 (with pkgs; [
       renna.ida-pro
     ]);
 
@@ -55,7 +56,7 @@ in {
           recursive = true;
         };
       }
-      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+      // lib.optionalAttrs hostPlatform.isDarwin {
         ".idapro/libpython${idaPython.pythonVersion}.dylib".source = "${idaPython}/lib/libpython${idaPython.pythonVersion}.dylib";
         ".idapro/idapythonrc.py".text = ''
           import sys
@@ -64,12 +65,12 @@ in {
               sys.path.insert(0, site_packages)
         '';
       }
-      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      // lib.optionalAttrs hostPlatform.isLinux {
         ".idapro/libpython${idaPython.pythonVersion}.so".source = "${idaPython}/lib/libpython${idaPython.pythonVersion}.so";
       };
 
     activation.idaPySwitch = lib.hm.dag.entryAfter ["writeBoundary"] (
-      if pkgs.stdenv.hostPlatform.isLinux
+      if hostPlatform.isLinux
       then ''
         IDAPYSWITCH="${idaPkg}/bin/idapyswitch"
         TARGET_LIB="${config.home.homeDirectory}/.idapro/libpython${idaPython.pythonVersion}.so"
