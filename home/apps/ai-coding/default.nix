@@ -273,6 +273,8 @@ in {
         "read_file(.env)"
         "read_file(${config.home.homeDirectory}/.ssh)"
         "read_file(${config.home.homeDirectory}/.config/sops)"
+        "read_file(${config.home.homeDirectory}/flake/.decrypted)"
+        "read_file(.decrypted)"
       ];
 
       ask = [
