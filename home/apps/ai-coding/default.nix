@@ -40,6 +40,10 @@ in {
         command = lib.getExe' pkgs.uv "uvx";
         args = ["mcp-server-fetch"];
       };
+      grep-app = {
+        transportType = "streamable-http";
+        url = "https://mcp.grep.app";
+      };
       mdn = {
         transportType = "streamable-http";
         url = "https://mcp.mdn.mozilla.net/";
@@ -83,7 +87,6 @@ in {
       allowNonWorkspaceAccess = true;
       altScreenMode = "always";
       artifactReviewPolicy = "agent-decides";
-      colorScheme = "terminal";
       effort = "low";
       notifications = true;
       pickerGrouping = "grouped";
@@ -107,42 +110,40 @@ in {
         queuedMessageDeliveryStrategy = "MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION";
         # keep-sorted end
       };
-      verbosity = "medium";
       # keep-sorted end
     };
 
     permissions = {
       deny = [
-        "command(rm -rf *)"
-        "command(rm -fr *)"
-        "command(sudo *)"
+        "command(rm -rf)"
+        "command(rm -fr)"
+        "command(sudo)"
 
-        "command(git push --force*)"
-        "command(git push -f*)"
-        "command(git reset --hard*)"
-        "command(git clean -fd*)"
+        "command(git push --force)"
+        "command(git push -f)"
+        "command(git reset --hard)"
+        "command(git clean -fd)"
 
-        "command(rtk git push --force*)"
-        "command(rtk git push -f*)"
-        "command(rtk git reset --hard*)"
-        "command(rtk git clean -fd*)"
+        "command(rtk git push --force)"
+        "command(rtk git push -f)"
+        "command(rtk git reset --hard)"
+        "command(rtk git clean -fd)"
 
-        "read(**/.env)"
-        "read(**/.env.*)"
-        "read(~/.ssh/**)"
-        "read(~/.config/sops/**)"
+        "read_file(.env)"
+        "read_file(${config.home.homeDirectory}/.ssh)"
+        "read_file(${config.home.homeDirectory}/.config/sops)"
       ];
 
       ask = [
-        "command(git push *)"
-        "command(rtk git push *)"
-        "command(nixos-rebuild *)"
-        "command(home-manager switch*)"
+        "command(git push)"
+        "command(rtk git push)"
+        "command(nixos-rebuild)"
+        "command(home-manager switch)"
       ];
     };
 
     context = {
-      CONTEXT = rulesContext;
+      GEMINI = rulesContext;
     };
   };
 
