@@ -46,10 +46,6 @@ in {
           enable = true;
         }
         {
-          pkg = pkgs.renna.obsidian-mcp-server;
-          enable = true;
-        }
-        {
           pkg = pkgs.renna.obsidian-tasks;
           enable = true;
         }
@@ -69,11 +65,6 @@ in {
         "textFontFamily" = config.stylix.fonts.sansSerif.name;
       };
     };
-  };
-
-  programs.mcp.servers.obsidian = {
-    transportType = "streamable-http";
-    url = "http://127.0.0.1:27123/mcp";
   };
 
   stylix.targets.obsidian = {
