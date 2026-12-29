@@ -319,6 +319,7 @@
               config.treefmt.build.wrapper
               deploy-rs
               disko
+              jq
               just
               nh
               nix

@@ -27,6 +27,16 @@
         allow_bypass_env = false;
         allow_bypass_env_noninteractive = false;
         allowlist = [];
+        custom_rules = [
+          {
+            id = "no_decrypted_files";
+            pattern = ''(^|[\s/'"=])\.decrypted'';
+            context = ["exec"];
+            severity = "critical";
+            title = "Accessing .decrypted* file";
+            description = "Reading or referencing .decrypted* files is forbidden.";
+          }
+        ];
         env_guard_enabled = true;
         escalation = [
           {
@@ -131,6 +141,43 @@
         ;;
     esac
   '';
+
+  sensitiveFilesPreToolHook = pkgs.writeShellScript "agy-sensitive-files-pre-tool-hook" ''
+    jq=${lib.getExe pkgs.jq}
+
+    path="$("$jq" -r '.toolCall.args.Path // ""')"
+    [ -z "$path" ] && printf '{}\n' && exit 0
+
+    base="''${path##*/}"
+    case "$base" in
+      .decrypted* | .env | .env.* | .ENV | .ENV.* | *.tfstate | *.tfstate.* | *.tfvars)
+        "$jq" -nc --arg p "$base" '{decision: "deny", reason: ("Access to sensitive file is blocked: " + $p)}'
+        exit 0
+        ;;
+    esac
+
+    case "$path" in
+      */.terraform | */.terraform/*)
+        "$jq" -nc --arg p "$path" '{decision: "deny", reason: ("Access to sensitive path is blocked: " + $p)}'
+        exit 0
+        ;;
+    esac
+
+    printf '{}\n'
+  '';
+
+  sensitivePaths = [
+    ".env"
+    ".env.bak"
+    ".ENV"
+    ".venv"
+    ".venv.bak"
+    ".terraform"
+    "${config.home.homeDirectory}/flake/secrets"
+    "${config.home.homeDirectory}/.ssh"
+    "${config.home.homeDirectory}/.gnupg"
+    "${config.home.homeDirectory}/.config/sops"
+  ];
 
   sharedUserSettings = {
     # keep-sorted start
@@ -252,30 +299,38 @@ in {
     };
 
     permissions = {
-      deny = [
-        "command(rm -rf)"
-        "command(rm -fr)"
-        "command(sudo)"
-
-        "command(git push --force)"
-        "command(git push -f)"
-        "command(git reset --hard)"
-        "command(git clean -fd)"
-
-        "command(rtk git push --force)"
-        "command(rtk git push -f)"
-        "command(rtk git reset --hard)"
-        "command(rtk git clean -fd)"
-
-        "command(just install)"
-        "command(just bootstrap)"
-
-        "read_file(.env)"
-        "read_file(${config.home.homeDirectory}/.ssh)"
-        "read_file(${config.home.homeDirectory}/.config/sops)"
-        "read_file(${config.home.homeDirectory}/flake/.decrypted)"
-        "read_file(.decrypted)"
+      allow = [
+        "command(grep)"
+        "command(echo)"
+        "command(git branch)"
+        "command(git show)"
+        "command(git log)"
+        "command(rtk git branch)"
+        "command(rtk git show)"
+        "command(rtk git log)"
+        "command(gh issue view)"
+        "command(gh pr view)"
+        "command(gh pr diff)"
+        "command(gh label list)"
       ];
+
+      deny =
+        [
+          "command(rm -rf)"
+          "command(rm -fr)"
+          "command(sudo)"
+
+          "command(git push --force)"
+          "command(git push -f)"
+          "command(git reset --hard)"
+          "command(git clean -fd)"
+
+          "command(rtk git push --force)"
+          "command(rtk git push -f)"
+          "command(rtk git reset --hard)"
+          "command(rtk git clean -fd)"
+        ]
+        ++ lib.concatMap (path: ["read_file(${path})" "write_file(${path})"]) sensitivePaths;
 
       ask = [
         "command(git push)"
@@ -295,16 +350,6 @@ in {
         "command(nh clean)"
 
         "command(deploy)"
-
-        "command(regex:just)"
-        "command(just deploy)"
-        "command(just darwin-deploy)"
-        "command(just darwin-bootstrap)"
-        "command(just boot)"
-        "command(just gc)"
-        "command(just rdeploy)"
-        "command(just rdeploy-host)"
-        "command(just rdeploy-host-bare)"
       ];
     };
 
@@ -313,8 +358,24 @@ in {
     };
   };
 
-  home.file.".gemini/config/hooks.json" = lib.mkIf config.programs.tirith.enable {
-    source = jsonFormat.generate "antigravity-hooks.json" {
+  home.file.".gemini/config/hooks.json".source = jsonFormat.generate "antigravity-hooks.json" (
+    {
+      sensitive-files-guard = {
+        PreToolUse = [
+          {
+            matcher = "read_file|write_file|edit_file";
+            hooks = [
+              {
+                type = "command";
+                command = "${sensitiveFilesPreToolHook}";
+                timeout = 5;
+              }
+            ];
+          }
+        ];
+      };
+    }
+    // lib.optionalAttrs config.programs.tirith.enable {
       tirith-guard = {
         PreToolUse = [
           {
@@ -329,8 +390,8 @@ in {
           }
         ];
       };
-    };
-  };
+    }
+  );
 
   home.activation = {
     antigravityPlugins = lib.hm.dag.entryAfter ["writeBoundary"] (

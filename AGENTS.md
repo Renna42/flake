@@ -18,6 +18,7 @@ NixOS（桌面与服务器）和 macOS（`nix-darwin`）主机，集成 `home-ma
 
 ```text
 .
+├── .agents/               # agy 项目级配置（hooks）
 ├── .github/               # GitHub Actions 工作流
 ├── flake.nix              # Flake 入口、inputs、overlays、主机定义与 deploy-rs
 ├── flake.lock             # Flake 锁文件
