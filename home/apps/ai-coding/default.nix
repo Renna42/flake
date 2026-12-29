@@ -16,6 +16,121 @@
     )
     ruleFiles;
   jsonFormat = pkgs.formats.json {};
+  yamlFormat = pkgs.formats.yaml {};
+
+  # Based on https://github.com/sheeki03/tirith/blob/main/crates/tirith/assets/policy_templates/ai-agent-heavy.yaml
+  tirithAgentConfig = pkgs.linkFarm "tirith-agent-config" [
+    {
+      name = "tirith/policy.yaml";
+      path = yamlFormat.generate "tirith-agent-policy.yaml" {
+        # keep-sorted start block=yes
+        allow_bypass_env = false;
+        allow_bypass_env_noninteractive = false;
+        allowlist = [];
+        env_guard_enabled = true;
+        escalation = [
+          {
+            trigger = "repeat_count";
+            rule_ids = [
+              "curl_pipe_shell"
+              "wget_pipe_shell"
+              "httpie_pipe_shell"
+              "xh_pipe_shell"
+              "pipe_to_interpreter"
+              "pip_url_install"
+              "npm_url_install"
+              "package_script_dangerous"
+              "package_policy_unknown_package_with_install_scripts"
+              "git_typosquat"
+              "threat_package_typosquat"
+              "package_policy_typosquat_distance"
+              "package_dependency_confusion"
+              "credential_file_sweep"
+              "sensitive_env_export"
+              "data_exfiltration"
+              "high_entropy_secret"
+              "private_key_exposed"
+              "credential_in_text"
+              "docker_untrusted_registry"
+              "base64_decode_execute"
+            ];
+            threshold = 5;
+            window_minutes = 60;
+            action = "block";
+          }
+          {
+            trigger = "multi_medium";
+            min_findings = 3;
+            action = "block";
+          }
+        ];
+        exec_guard_enabled = true;
+        fail_mode = "open";
+        hooks_guard_enabled = true;
+        package_policy = {
+          # keep-sorted start
+          block_aggregate_score = 76;
+          block_dependency_confusion = true;
+          block_install_scripts_for_unknown_packages = true;
+          block_newer_than_days = 7;
+          block_not_found = true;
+          block_osv_min_cvss = 7.0;
+          block_typosquat_distance = 2;
+          warn_aggregate_score = 51;
+          warn_install_script_network_call = true;
+          warn_low_downloads_below = 1000;
+          warn_newer_than_days = 30;
+          # keep-sorted end
+        };
+        paranoia = 3;
+        severity_overrides = {
+          # keep-sorted start
+          analysis_incomplete = "INFO";
+          curl_pipe_shell = "CRITICAL";
+          docker_untrusted_registry = "HIGH";
+          httpie_pipe_shell = "CRITICAL";
+          pipe_to_interpreter = "HIGH";
+          shortened_url = "HIGH";
+          wget_pipe_shell = "CRITICAL";
+          xh_pipe_shell = "CRITICAL";
+          # keep-sorted end
+        };
+        strict_warn = false;
+        # keep-sorted end
+      };
+    }
+  ];
+
+  # Uses --no-daemon with a dedicated XDG_CONFIG_HOME so agent commands are
+  # evaluated against the stricter policy without sharing the interactive daemon.
+  tirithPreToolHook = pkgs.writeShellScript "agy-tirith-pre-tool-hook" ''
+    jq=${lib.getExe pkgs.jq}
+    tirith=${lib.getExe config.programs.tirith.package}
+
+    cmd="$("$jq" -r '.toolCall.args.CommandLine // ""')"
+    [ -z "$cmd" ] && printf '{}\n' && exit 0
+
+    result="$(XDG_CONFIG_HOME="${tirithAgentConfig}" "$tirith" check --non-interactive --no-daemon --format json -- "$cmd" 2>/dev/null || true)"
+    action="$("$jq" -r '.action // "allow"' <<<"$result" 2>/dev/null || echo "allow")"
+    requires_approval="$("$jq" -r '.requires_approval // false' <<<"$result" 2>/dev/null || echo "false")"
+
+    if [ "$action" != "block" ] && [ "$requires_approval" = "true" ]; then
+      action="warn"
+    fi
+
+    case "$action" in
+      block|warn)
+        decision="ask"
+        [ "$action" = "block" ] && decision="deny"
+        reason="$("$jq" -r '[.findings[]? | "[\(.severity)] \(.title): \(.description)"] | join("; ")' <<<"$result" 2>/dev/null || true)"
+        "$jq" -nc --arg decision "$decision" --arg reason "tirith ($action): ''${reason:-policy matched}" \
+          '{decision: $decision, reason: $reason}'
+        ;;
+      *)
+        printf '{}\n'
+        ;;
+    esac
+  '';
 
   sharedUserSettings = {
     # keep-sorted start
@@ -152,6 +267,9 @@ in {
         "command(rtk git reset --hard)"
         "command(rtk git clean -fd)"
 
+        "command(just install)"
+        "command(just bootstrap)"
+
         "read_file(.env)"
         "read_file(${config.home.homeDirectory}/.ssh)"
         "read_file(${config.home.homeDirectory}/.config/sops)"
@@ -160,14 +278,55 @@ in {
       ask = [
         "command(git push)"
         "command(rtk git push)"
-        "command(darwin-rebuild)"
-        "command(nixos-rebuild)"
+
+        "command(nixos-rebuild switch)"
+        "command(nixos-rebuild boot)"
+        "command(nixos-rebuild test)"
+        "command(darwin-rebuild switch)"
         "command(home-manager switch)"
+
+        "command(nh os switch)"
+        "command(nh os boot)"
+        "command(nh os test)"
+        "command(nh darwin switch)"
+        "command(nh home switch)"
+        "command(nh clean)"
+
+        "command(deploy)"
+
+        "command(regex:just)"
+        "command(just deploy)"
+        "command(just darwin-deploy)"
+        "command(just darwin-bootstrap)"
+        "command(just boot)"
+        "command(just gc)"
+        "command(just rdeploy)"
+        "command(just rdeploy-host)"
+        "command(just rdeploy-host-bare)"
       ];
     };
 
     context = {
       GEMINI = rulesContext;
+    };
+  };
+
+  home.file.".gemini/config/hooks.json" = lib.mkIf config.programs.tirith.enable {
+    source = jsonFormat.generate "antigravity-hooks.json" {
+      tirith-guard = {
+        PreToolUse = [
+          {
+            matcher = "run_command";
+            hooks = [
+              {
+                type = "command";
+                command = "${tirithPreToolHook}";
+                timeout = 10;
+              }
+            ];
+          }
+        ];
+      };
     };
   };
 
