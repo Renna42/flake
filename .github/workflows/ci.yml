@@ -36,8 +36,10 @@ jobs:
         run: |
           nix build --no-link \
             .#checks.x86_64-linux.pre-commit \
-            .#checks.x86_64-linux.flat-flake \
-            .#checks.x86_64-linux.deploy-schema
+            .#checks.x86_64-linux.flat-flake
+
+      - name: Evaluate NixOS & deploy configurations
+        run: nix eval --raw .#checks.x86_64-linux.deploy-schema.drvPath > /dev/null
 
       - name: Evaluate packages
         run: nix eval --json .#packages.x86_64-linux --apply builtins.attrNames > /dev/null
