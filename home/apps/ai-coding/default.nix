@@ -20,6 +20,7 @@ in {
 
   home.packages = [
     pkgs.llm-agents.rtk
+    pkgs.renna.agy-hud
   ];
 
   programs.mcp = {
@@ -84,6 +85,9 @@ in {
       pickerGrouping = "grouped";
       queuedMessages = "send-immediately";
       showFeedbackSurvey = false;
+      statusLine = {
+        command = "${lib.getExe pkgs.renna.agy-hud} statusline";
+      };
       toolPermission = "always-proceed";
       usageIndicators = [
         "context"
