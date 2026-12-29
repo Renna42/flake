@@ -83,6 +83,7 @@ in {
       allowNonWorkspaceAccess = true;
       altScreenMode = "always";
       artifactReviewPolicy = "agent-decides";
+      copyOnSelect = false;
       effort = "low";
       notifications = true;
       pickerGrouping = "grouped";
