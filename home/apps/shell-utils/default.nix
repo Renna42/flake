@@ -52,6 +52,7 @@
     nix-update
     nixpkgs-review
     nurl
+    pyp
     qrencode
     renna.fsdecrypt
     rustscan

@@ -4,31 +4,12 @@
   pkgs,
   ...
 }: let
-  dtCopy =
-    if pkgs.stdenv.hostPlatform.isDarwin
-    then "pbcopy"
-    else "${pkgs.wl-clipboard}/bin/wl-copy";
+  inherit (pkgs.stdenv) hostPlatform;
 
-  shellAliases = {
-    # keep-sorted start
-    co = "codium .";
-    dt = "${pkgs.coreutils}/bin/date --iso-8601=seconds | tee /dev/stderr | ${dtCopy}";
-    icat = "kitten icat";
-    issh = "kitten ssh";
-    nvfetcher = "nvfetcher -k ${config.sops.templates."nvchecker-keys.toml".path}";
-    tree = "tre";
-    # keep-sorted end
-  };
-
-  # Aliases from fishPlugins.plugin-git that differ from oh-my-zsh's git plugin
-  zshGitAliases = {
-    "gclean!" = "git clean -dfx";
-    gcod = "git checkout $(git_develop_branch)";
-    gcom = "git checkout $(git_main_branch)";
-    "gp!" = "git push --force-with-lease";
-    gup = "git pull --rebase";
-    gupa = "git pull --rebase --autostash";
-  };
+  # Plain ASCII preset for fallback bash sessions without Nerd Fonts
+  starshipPlainConfig = pkgs.runCommandLocal "starship-plain.toml" {} ''
+    ${lib.getExe pkgs.starship} preset plain-text-symbols -o $out
+  '';
 
   envInit = ''
     GITHUB_TOKEN="$(gh auth token 2>/dev/null || true)"
@@ -45,10 +26,12 @@
     export GITHUB_TOKEN_CMD="gh auth token"
   '';
 in {
-  home.packages = [
-    pkgs.nix-zsh-completions
-    pkgs.zsh-forgit
-  ];
+  home.packages =
+    [
+      pkgs.nix-zsh-completions
+      pkgs.zsh-forgit
+    ]
+    ++ lib.optionals hostPlatform.isLinux [pkgs.wl-clipboard];
 
   programs.starship = {
     enable = true;
@@ -68,8 +51,8 @@ in {
       "ignoreboth"
       "erasedups"
     ];
-    inherit shellAliases;
     initExtra = ''
+      export STARSHIP_CONFIG="${starshipPlainConfig}"
       ${envInit}
       eval "$(${lib.getExe pkgs.devenv} hook bash)"
     '';
@@ -91,11 +74,23 @@ in {
     };
     oh-my-zsh = {
       enable = true;
-      plugins = [
-        "extract"
-        "git"
-        "sudo"
-      ];
+      plugins =
+        [
+          # keep-sorted start
+          "bgnotify"
+          "copybuffer"
+          "copyfile"
+          "copypath"
+          "dirhistory"
+          "extract"
+          "fancy-ctrl-z"
+          "git"
+          "safe-paste"
+          "sudo"
+          # keep-sorted end
+        ]
+        ++ lib.optionals hostPlatform.isDarwin ["macos"]
+        ++ lib.optionals hostPlatform.isLinux ["systemd"];
     };
     plugins = [
       {
@@ -103,9 +98,37 @@ in {
         src = pkgs.zsh-fzf-tab;
         file = "share/fzf-tab/fzf-tab.plugin.zsh";
       }
+      {
+        name = "zsh-autopair";
+        src = pkgs.zsh-autopair;
+        file = "share/zsh/zsh-autopair/autopair.zsh";
+      }
+      {
+        name = "zsh-forgit";
+        src = pkgs.zsh-forgit;
+        file = "share/zsh/zsh-forgit/forgit.plugin.zsh";
+      }
+      {
+        name = "zsh-you-should-use";
+        src = pkgs.zsh-you-should-use;
+        file = "share/zsh/plugins/you-should-use/you-should-use.plugin.zsh";
+      }
     ];
-    shellAliases = shellAliases // zshGitAliases;
+    shellAliases = {
+      # keep-sorted start
+      co = "codium .";
+      dt = "${pkgs.coreutils}/bin/date --iso-8601=seconds | tee /dev/stderr | clipcopy";
+      icat = "kitten icat";
+      issh = "kitten ssh";
+      nvfetcher = "nvfetcher -k ${config.sops.templates."nvchecker-keys.toml".path}";
+      tree = "tre";
+      # keep-sorted end
+    };
     initContent = ''
+      # Avoid inheriting bash's plain-text STARSHIP_CONFIG
+      unset STARSHIP_CONFIG
+      ${envInit}
+
       zstyle ':fzf-tab:complete:cd:*' fzf-preview '${lib.getExe pkgs.lsd} -1 --color=always $realpath'
       zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview '${lib.getExe pkgs.lsd} -1 --color=always $realpath'
 
@@ -120,15 +143,7 @@ in {
       zle -N _expand_dots
       bindkey "." _expand_dots
 
-      source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
-      _load_gh_env() {
-        ${envInit}
-      }
-      zsh-defer _load_gh_env
-      zsh-defer source ${pkgs.zsh-autopair}/share/zsh/zsh-autopair/autopair.zsh
-      zsh-defer source ${pkgs.zsh-forgit}/share/zsh/zsh-forgit/forgit.plugin.zsh
-      zsh-defer source ${pkgs.zsh-you-should-use}/share/zsh/plugins/you-should-use/you-should-use.plugin.zsh
-      zsh-defer -c 'eval "$(${lib.getExe pkgs.devenv} hook zsh)"'
+      eval "$(${lib.getExe pkgs.devenv} hook zsh)"
     '';
   };
 }
