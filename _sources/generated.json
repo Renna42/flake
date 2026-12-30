@@ -22,7 +22,7 @@
     },
     "mpv-config": {
         "cargoLock": null,
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "extract": null,
         "name": "mpv-config",
         "passthru": null,
@@ -34,12 +34,12 @@
             "name": null,
             "owner": "dyphire",
             "repo": "mpv-config",
-            "rev": "bd712c9e1db0f0489e0ae5fd6f148b6a8d3a0719",
-            "sha256": "sha256-T87VAB9DQ7i9qVJQ7aE3xvXNamf7ttZYLFQI1/7Pc6Q=",
+            "rev": "8d822867822464142325c60cb9961dcdac99175d",
+            "sha256": "sha256-8D34wSWYviDJvIQQlnpX67kU9QykOYh3BGSPUA0mIjA=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "bd712c9e1db0f0489e0ae5fd6f148b6a8d3a0719"
+        "version": "8d822867822464142325c60cb9961dcdac99175d"
     },
     "mpv-fork": {
         "cargoLock": null,
@@ -85,7 +85,7 @@
     },
     "oh-my-rime": {
         "cargoLock": null,
-        "date": "2026-12-22",
+        "date": "2026-12-29",
         "extract": null,
         "name": "oh-my-rime",
         "passthru": null,
@@ -97,12 +97,12 @@
             "name": null,
             "owner": "Mintimate",
             "repo": "oh-my-rime",
-            "rev": "fe3ec663d9f97b5bb8dc051753c951e31f0b545f",
-            "sha256": "sha256-C/mDs2AoboOUvDJNgsRJt1yClAKb6autssg6Ov4hkmM=",
+            "rev": "5eb3aa3eb28a44cdbd641db5af3bba907f7088fe",
+            "sha256": "sha256-oVB5ZRlUrT1VWExiPkYtr1haQn90MmV6DcMw6tJiOdU=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "fe3ec663d9f97b5bb8dc051753c951e31f0b545f"
+        "version": "5eb3aa3eb28a44cdbd641db5af3bba907f7088fe"
     },
     "rime-custom-pinyin-dictionary": {
         "cargoLock": null,
@@ -128,11 +128,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-8MjmptYd74JAzQLR/chwb3NSZemDR4oqudHzZolzOJo=",
+            "sha256": "sha256-fZP/JdWy5lNs269h5Q9EQ/zt2EF5fh8AXvzlqVABdhw=",
             "type": "url",
-            "url": "https://github.com/suiginko/moetype/releases/download/20261025/moe.dict.yaml"
+            "url": "https://github.com/suiginko/moetype/releases/download/20261229/moe.dict.yaml"
         },
-        "version": "20261025"
+        "version": "20261229"
     },
     "rime-zhwiki": {
         "cargoLock": null,

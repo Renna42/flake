@@ -22,15 +22,15 @@
   };
   mpv-config = {
     pname = "mpv-config";
-    version = "bd712c9e1db0f0489e0ae5fd6f148b6a8d3a0719";
+    version = "8d822867822464142325c60cb9961dcdac99175d";
     src = fetchFromGitHub {
       owner = "dyphire";
       repo = "mpv-config";
-      rev = "bd712c9e1db0f0489e0ae5fd6f148b6a8d3a0719";
+      rev = "8d822867822464142325c60cb9961dcdac99175d";
       fetchSubmodules = false;
-      sha256 = "sha256-T87VAB9DQ7i9qVJQ7aE3xvXNamf7ttZYLFQI1/7Pc6Q=";
+      sha256 = "sha256-8D34wSWYviDJvIQQlnpX67kU9QykOYh3BGSPUA0mIjA=";
     };
-    date = "2026-12-24";
+    date = "2026-12-28";
   };
   mpv-fork = {
     pname = "mpv-fork";
@@ -60,15 +60,15 @@
   };
   oh-my-rime = {
     pname = "oh-my-rime";
-    version = "fe3ec663d9f97b5bb8dc051753c951e31f0b545f";
+    version = "5eb3aa3eb28a44cdbd641db5af3bba907f7088fe";
     src = fetchFromGitHub {
       owner = "Mintimate";
       repo = "oh-my-rime";
-      rev = "fe3ec663d9f97b5bb8dc051753c951e31f0b545f";
+      rev = "5eb3aa3eb28a44cdbd641db5af3bba907f7088fe";
       fetchSubmodules = false;
-      sha256 = "sha256-C/mDs2AoboOUvDJNgsRJt1yClAKb6autssg6Ov4hkmM=";
+      sha256 = "sha256-oVB5ZRlUrT1VWExiPkYtr1haQn90MmV6DcMw6tJiOdU=";
     };
-    date = "2026-12-22";
+    date = "2026-12-29";
   };
   rime-custom-pinyin-dictionary = {
     pname = "rime-custom-pinyin-dictionary";
@@ -80,10 +80,10 @@
   };
   rime-moetype = {
     pname = "rime-moetype";
-    version = "20261025";
+    version = "20261229";
     src = fetchurl {
-      url = "https://github.com/suiginko/moetype/releases/download/20261025/moe.dict.yaml";
-      sha256 = "sha256-8MjmptYd74JAzQLR/chwb3NSZemDR4oqudHzZolzOJo=";
+      url = "https://github.com/suiginko/moetype/releases/download/20261229/moe.dict.yaml";
+      sha256 = "sha256-fZP/JdWy5lNs269h5Q9EQ/zt2EF5fh8AXvzlqVABdhw=";
     };
   };
   rime-zhwiki = {
